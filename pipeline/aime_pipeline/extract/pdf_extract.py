@@ -14,7 +14,7 @@ import base64
 import json
 from pathlib import Path
 
-from ..fetch import Fetcher
+from ..fetch import Fetcher, not_found_for
 from ..model import Item, Solution, classify_answer, extract_asy, write_jsonl
 from ..sources.tournaments import DISCOVERERS, PdfSet, read_manifest
 
@@ -92,7 +92,7 @@ def _load(f: Fetcher, url: str | None) -> bytes | None:
         return None
     if not url.startswith("http"):
         return (ROOT / url).read_bytes()  # local PDF (ARML)
-    return f.get(url, allow_404=True)
+    return f.get(url, missing=not_found_for(url))
 
 
 def build_params(f: Fetcher, s: PdfSet, model: str) -> dict | None:

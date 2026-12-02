@@ -19,7 +19,7 @@ from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
-from ..fetch import Fetcher
+from ..fetch import NOT_FOUND, S3_NOT_FOUND, Fetcher
 
 MANIFEST_DIR = Path(__file__).resolve().parents[2] / "manifests"
 
@@ -57,7 +57,7 @@ def discover_hmmt(f: Fetcher, years: range = range(1998, 2027)) -> Iterator[PdfS
                 continue
             for r in rounds:
                 base = f"{HMMT_S3}/{y}/{season}/{r}"
-                if f.get(f"{base}/problems.pdf", allow_404=True) is None:
+                if f.get(f"{base}/problems.pdf", missing=S3_NOT_FOUND) is None:
                     continue
                 sol = f"{base}/solutions.pdf"
                 yield PdfSet(
@@ -67,7 +67,7 @@ def discover_hmmt(f: Fetcher, years: range = range(1998, 2027)) -> Iterator[PdfS
                     season=season,
                     round=r,
                     problems_url=f"{base}/problems.pdf",
-                    solutions_url=sol if f.get(sol, allow_404=True) is not None else None,
+                    solutions_url=sol if f.get(sol, missing=S3_NOT_FOUND) is not None else None,
                 )
 
 
@@ -137,7 +137,7 @@ BMT_ROUNDS = ["individual", "general", "algebra", "discrete", "geometry", "team"
 def discover_bmt(f: Fetcher, years: range = range(2012, 2027)) -> Iterator[PdfSet]:
     for y in years:
         page = f"https://berkeley.mt/archives/bmt-{y}/"
-        html = f.get_text(page, allow_404=True)
+        html = f.get_text(page, missing=NOT_FOUND)
         if not html:
             continue
         hrefs = {urljoin(page, a["href"]) for a in BeautifulSoup(html, "html.parser").find_all("a", href=True)}
@@ -196,7 +196,7 @@ def discover_smt(f: Fetcher) -> Iterator[PdfSet]:
     years = sorted({int(m) for m in re.findall(r"/past-tests/SMT/(\d{4})", index)})
     for y in years:
         page = f"{SMT_BASE}/past-tests/SMT/{y}"
-        html = f.get_text(page, allow_404=True) or ""
+        html = f.get_text(page, missing=NOT_FOUND) or ""
         hrefs = {urljoin(page, a["href"]) for a in BeautifulSoup(html, "html.parser").find_all("a", href=True)}
         for r in SMT_ROUNDS:
             p = next((h for h in hrefs if re.search(rf"/{r}-problems\.pdf$", h)), None)
@@ -243,7 +243,7 @@ MPFG_BASE = "https://mathprize.atfoundation.org/resources/past-tests"
 def discover_mpfg(f: Fetcher, years: range = range(2009, 2027)) -> Iterator[PdfSet]:
     for y in years:
         page = f"https://mathprize.atfoundation.org/experience/past-events/{y}"
-        html = f.get_text(page, allow_404=True)
+        html = f.get_text(page, missing=NOT_FOUND)
         hrefs = []
         if html:
             hrefs = [urljoin(page, a["href"]) for a in BeautifulSoup(html, "html.parser").find_all("a", href=True)]
@@ -253,7 +253,7 @@ def discover_mpfg(f: Fetcher, years: range = range(2009, 2027)) -> Iterator[PdfS
             if cands:
                 return cands[0]
             guess = f"{MPFG_BASE}/{y}/mathprize{y}{word}.pdf"
-            return guess if f.get(guess, allow_404=True) is not None else None
+            return guess if f.get(guess, missing=NOT_FOUND) is not None else None
 
         p = pick("problems")
         if p:

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import sys
-from collections import Counter
 from pathlib import Path
 
 from .fetch import Fetcher
@@ -20,22 +19,38 @@ def cmd_seed(a):
 
     items = hf_seed.collect(Fetcher(min_interval=0.2))
     n = write_jsonl(WORK / "hf.jsonl", items)
-    print(f"wrote {n} items to work/hf.jsonl", Counter(i.year >= 2000 for i in items))
+    modern = sum(1 for i in items if i.year >= 2000)
+    print(f"wrote {n} AIME problems to work/hf.jsonl "
+          f"({n - modern} from 1983-1999, {modern} from 2000 on)")
 
 
 def cmd_aops(a):
+    from .fetch import FetchError
     from .sources import aops_wiki
 
     only = set(a.only.split(",")) if a.only else None
+    out = Path(a.out)
     items = []
-    for it in aops_wiki.crawl(Fetcher(min_interval=1.0), only=only, last_year=a.last_year):
-        items.append(it)
-        if len(items) % 25 == 0:
-            print(f"  {len(items)} … {it.id}", flush=True)
-        if a.limit and len(items) >= a.limit:
-            break
-    n = write_jsonl(Path(a.out), items)
-    print(f"wrote {n} items to {a.out}")
+    print("Fetching AoPS Wiki pages, about 1 per second. One line per problem, a summary per contest.", flush=True)
+    status = 0
+    try:
+        for it in aops_wiki.crawl(Fetcher(min_interval=1.0), only=only, last_year=a.last_year):
+            items.append(it)
+            ans = it.answer or "no answer"
+            print(f"  {it.id:<20} {len(it.solutions)} solution(s), answer {ans}", flush=True)
+            if a.limit and len(items) >= a.limit:
+                break
+    except (FetchError, aops_wiki.AoPSEmpty) as e:
+        print(f"\nStopped: {e}", file=sys.stderr)
+        status = 1
+    except KeyboardInterrupt:
+        print("\nInterrupted.", file=sys.stderr)
+        status = 130
+    # Keep whatever was fetched; pages are cached, so a rerun only fetches the rest.
+    n = write_jsonl(out, items)
+    print(f"wrote {n} problems to {out}")
+    if status:
+        sys.exit(status)
 
 
 def cmd_discover(a):

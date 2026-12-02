@@ -17,10 +17,10 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Iterator
+from typing import Callable, Iterator
 from urllib.parse import quote
 
-from ..fetch import Fetcher
+from ..fetch import NOT_FOUND, Fetcher
 from ..model import Item, Solution, classify_answer, extract_asy
 
 BASE = "https://artofproblemsolving.com/wiki/index.php"
@@ -200,7 +200,7 @@ def parse_answer_key(wikitext: str) -> list[str]:
 
 def fetch_page(f: Fetcher, title: str, max_redirects: int = 3) -> tuple[str, str] | None:
     for _ in range(max_redirects + 1):
-        text = f.get_text(page_url(title), allow_404=True)
+        text = f.get_text(page_url(title), missing=NOT_FOUND)
         if text is None:
             return None
         target = parse_redirect(text)
@@ -210,7 +210,24 @@ def fetch_page(f: Fetcher, title: str, max_redirects: int = 3) -> tuple[str, str
     return None
 
 
-def crawl(f: Fetcher, only: set[str] | None = None, last_year: int = 2026) -> Iterator[Item]:
+class AoPSEmpty(RuntimeError):
+    """Pages that must exist came back as "not found"."""
+
+
+def crawl(
+    f: Fetcher,
+    only: set[str] | None = None,
+    last_year: int = 2026,
+    log: Callable[[str], None] = lambda m: print(m, flush=True),
+    max_empty_contests: int = 3,
+) -> Iterator[Item]:
+    """Yields one Item per problem page and logs one line per contest.
+
+    Stops with AoPSEmpty after `max_empty_contests` contests in a row with no pages:
+    real AoPS pages for these contests exist, so a run of empties means the site
+    isn't serving the wiki to this client, and walking ~1,600 pages would only waste time.
+    """
+    empty_run = 0
     for c in contests(last_year):
         if only and c.contest not in only:
             continue
@@ -218,6 +235,7 @@ def crawl(f: Fetcher, only: set[str] | None = None, last_year: int = 2026) -> It
         got = fetch_page(f, c.answer_key_page)
         if got:
             key = parse_answer_key(got[1])
+        found = 0
         for n in c.numbers:
             got = fetch_page(f, f"{c.page_prefix}/Problem {n}")
             if not got:
@@ -227,6 +245,7 @@ def crawl(f: Fetcher, only: set[str] | None = None, last_year: int = 2026) -> It
             page = parse_problem_page(text, url)
             if not page.statement:
                 continue
+            found += 1
             ans = key[n - 1] if len(key) >= n else None
             flags = [] if ans else ["needs_review", "no_answer"]
             yield Item(
@@ -245,4 +264,12 @@ def crawl(f: Fetcher, only: set[str] | None = None, last_year: int = 2026) -> It
                 source_url=url,
                 attribution="Problem © MAA. Solutions by AoPS Wiki contributors.",
                 flags=flags,
+            )
+        key_note = "answer key ok" if key else "NO answer key"
+        log(f"{c.page_prefix.replace(' Problems', '')}: {found}/{len(c.numbers)} problems, {key_note}")
+        empty_run = empty_run + 1 if found == 0 else 0
+        if empty_run >= max_empty_contests:
+            raise AoPSEmpty(
+                f"{max_empty_contests} contests in a row returned no AoPS pages (last: {c.page_prefix}). "
+                "AoPS isn't serving the wiki to this script. Check a page in a browser and with curl."
             )
