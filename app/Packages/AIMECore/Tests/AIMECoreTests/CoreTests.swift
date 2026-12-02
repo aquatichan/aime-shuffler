@@ -230,11 +230,46 @@ func runAnthropic(_ name: String) throws -> (events: [LLMEvent], turn: LLMTurn) 
     }
 
     @Test func router() {
-        #expect(ProviderRouter.route(preference: .automatic, localReachable: true, hasClaudeKey: true) == .local)
-        #expect(ProviderRouter.route(preference: .automatic, localReachable: false, hasClaudeKey: true) == .claude)
-        if case .unavailable = ProviderRouter.route(preference: .local, localReachable: false, hasClaudeKey: true) {} else {
-            Issue.record("expected unavailable")
+        let R = ProviderRouter.self
+        #expect(R.route(preference: .automatic, localReachable: true, configured: [.claude]) == .use(.local))
+        #expect(R.route(preference: .automatic, localReachable: false, configured: [.claude]) == .use(.claude))
+        // Automatic prefers the chosen fallback, else any configured cloud provider.
+        #expect(R.route(preference: .automatic, localReachable: false, configured: [.claude, .gemini], fallback: .gemini) == .use(.gemini))
+        #expect(R.route(preference: .automatic, localReachable: false, configured: [.openrouter], fallback: .claude) == .use(.openrouter))
+        #expect(R.route(preference: .openai, localReachable: true, configured: [.openai]) == .use(.openai))
+        for (pref, configured) in [(ProviderChoice.local, Set<AIProvider>()), (.gemini, [.claude]), (.automatic, [])] {
+            if case .unavailable = R.route(preference: pref, localReachable: false, configured: configured) {} else {
+                Issue.record("expected unavailable for \(pref)")
+            }
         }
+    }
+
+    @Test func cloudEndpoints() throws {
+        #expect(OpenAICompatible.Endpoint.cloud(.openai, apiKey: "", model: "m") == nil)
+        #expect(OpenAICompatible.Endpoint.cloud(.gemini, apiKey: "k", model: "") == nil)
+        let ep = try #require(OpenAICompatible.Endpoint.cloud(.openrouter, apiKey: "k", model: "vendor/model"))
+        #expect(ep.chatURL.absoluteString == "https://openrouter.ai/api/v1/chat/completions")
+        let req = OpenAICompatible.urlRequest(endpoint: ep, body: [:])
+        #expect(req.value(forHTTPHeaderField: "authorization") == "Bearer k")
+        #expect(req.value(forHTTPHeaderField: "X-Title") == "AIME Shuffler")
+        let gem = try #require(OpenAICompatible.Endpoint.cloud(.gemini, apiKey: "k", model: "g"))
+        #expect(gem.chatURL.absoluteString == "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions")
+        #expect(AIProvider.claude.keyAccount == "anthropic_api_key" && AIProvider.gemini.keyAccount == "gemini_api_key")
+    }
+
+    @Test func figureImageAndModelList() {
+        let ep = OpenAICompatible.Endpoint(baseURL: URL(string: "http://x/v1")!, model: "m")
+        let body = OpenAICompatible.requestBody(endpoint: ep, system: "S", problemContext: "P",
+                                                history: [OpenAICompatible.userMessage("hi")], tools: [], figurePNGBase64: "AAAA")
+        let msgs = body["messages"]?.arrayValue ?? []
+        #expect(msgs.count == 3)
+        #expect(msgs[1]["content"]?.arrayValue?[1]["image_url"]?["url"] == "data:image/png;base64,AAAA")
+        let openai = Data(#"{"object":"list","data":[{"id":"b-model"},{"id":"a-model"}]}"#.utf8)
+        #expect(OpenAICompatible.parseModelIDs(openai) == ["a-model", "b-model"])
+        let gemini = Data(#"{"data":[{"id":"models/gemini-x"}]}"#.utf8)
+        #expect(OpenAICompatible.parseModelIDs(gemini) == ["gemini-x"])
+        let ollama = Data(#"{"models":[{"name":"qwen3:32b"}]}"#.utf8)
+        #expect(OpenAICompatible.parseModelIDs(ollama) == ["qwen3:32b"])
     }
 
     @Test func tutorContextHidesNothingFromModelButLabelsIt() {

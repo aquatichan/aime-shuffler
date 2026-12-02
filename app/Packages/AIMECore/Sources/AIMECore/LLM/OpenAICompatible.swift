@@ -10,9 +10,16 @@ public enum OpenAICompatible {
         public var baseURL: URL  // e.g. http://192.168.1.20:11434/v1  or  http://127.0.0.1:18080/v1 via SSH tunnel
         public var model: String
         public var apiKey: String?  // most local servers ignore it
+        public var extraHeaders: [String: String]
 
-        public init(baseURL: URL, model: String, apiKey: String? = nil) {
-            self.baseURL = baseURL; self.model = model; self.apiKey = apiKey
+        public init(baseURL: URL, model: String, apiKey: String? = nil, extraHeaders: [String: String] = [:]) {
+            self.baseURL = baseURL; self.model = model; self.apiKey = apiKey; self.extraHeaders = extraHeaders
+        }
+
+        /// A cloud provider's endpoint, or nil when the key or model is missing.
+        public static func cloud(_ provider: AIProvider, apiKey: String?, model: String) -> Endpoint? {
+            guard let base = provider.defaultBaseURL, let k = apiKey, !k.isEmpty, !model.isEmpty else { return nil }
+            return Endpoint(baseURL: base, model: model, apiKey: k, extraHeaders: provider.extraHeaders)
         }
 
         public var chatURL: URL { baseURL.appendingPathComponent("chat/completions") }
@@ -25,11 +32,18 @@ public enum OpenAICompatible {
         problemContext: String,
         history: [JSONValue],
         tools: [ToolSpec],
+        figurePNGBase64: String? = nil,
         maxTokens: Int = 8192
     ) -> JSONValue {
         var messages: [JSONValue] = [
             ["role": "system", "content": .string(system + "\n\n" + problemContext)],
         ]
+        if let png = figurePNGBase64 {
+            messages.append(["role": "user", "content": [
+                ["type": "text", "text": "This is the figure that goes with the problem."],
+                ["type": "image_url", "image_url": ["url": .string("data:image/png;base64," + png)]],
+            ]])
+        }
         messages += history
         var body: [String: JSONValue] = [
             "model": .string(endpoint.model),
@@ -51,8 +65,28 @@ public enum OpenAICompatible {
         r.timeoutInterval = 600
         r.setValue("application/json", forHTTPHeaderField: "content-type")
         if let k = endpoint.apiKey, !k.isEmpty { r.setValue("Bearer \(k)", forHTTPHeaderField: "authorization") }
+        for (h, v) in endpoint.extraHeaders { r.setValue(v, forHTTPHeaderField: h) }
         r.httpBody = body.encoded(sorted: true)
         return r
+    }
+
+    /// GET <base>/models, for the "Load models" button.
+    public static func modelsRequest(endpoint: Endpoint) -> URLRequest {
+        var r = URLRequest(url: endpoint.modelsURL)
+        r.timeoutInterval = 20
+        if let k = endpoint.apiKey, !k.isEmpty { r.setValue("Bearer \(k)", forHTTPHeaderField: "authorization") }
+        for (h, v) in endpoint.extraHeaders { r.setValue(v, forHTTPHeaderField: h) }
+        return r
+    }
+
+    /// Model ids from a /models response: OpenAI-style {"data":[{"id":…}]} (OpenAI, OpenRouter,
+    /// Gemini's compatible endpoint, which prefixes ids with "models/"), or Ollama's {"models":[{"name":…}]}.
+    public static func parseModelIDs(_ data: Data) -> [String] {
+        guard let json = try? JSONValue.parse(data) else { return [] }
+        let rows = json["data"]?.arrayValue ?? json["models"]?.arrayValue ?? []
+        let ids = rows.compactMap { $0["id"]?.stringValue ?? $0["name"]?.stringValue }
+            .map { $0.hasPrefix("models/") ? String($0.dropFirst("models/".count)) : $0 }
+        return Array(Set(ids)).sorted()
     }
 
     public static func userMessage(_ text: String) -> JSONValue { ["role": "user", "content": .string(text)] }

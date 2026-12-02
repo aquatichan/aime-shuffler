@@ -100,28 +100,101 @@ public enum Tutor {
     }
 }
 
-/// Decides which model provider to use.
+/// Every AI service the tutor can talk to.
+public enum AIProvider: String, Codable, Sendable, CaseIterable, Identifiable {
+    case local, claude, openai, gemini, openrouter
+
+    public var id: String { rawValue }
+
+    public var displayName: String {
+        switch self {
+        case .local: "Local model"
+        case .claude: "Claude"
+        case .openai: "OpenAI"
+        case .gemini: "Gemini"
+        case .openrouter: "OpenRouter"
+        }
+    }
+
+    public static let cloud: [AIProvider] = [.claude, .openai, .gemini, .openrouter]
+    public var isCloud: Bool { self != .local }
+
+    /// Claude uses the Anthropic Messages API; everything else speaks OpenAI-style chat completions.
+    public var usesAnthropicAPI: Bool { self == .claude }
+
+    /// Base URL of the OpenAI-compatible API (local comes from Settings).
+    public var defaultBaseURL: URL? {
+        switch self {
+        case .openai: URL(string: "https://api.openai.com/v1")
+        case .gemini: URL(string: "https://generativelanguage.googleapis.com/v1beta/openai")
+        case .openrouter: URL(string: "https://openrouter.ai/api/v1")
+        case .local, .claude: nil
+        }
+    }
+
+    /// Keychain account for the API key. Claude keeps the name it already had.
+    public var keyAccount: String {
+        self == .claude ? "anthropic_api_key" : "\(rawValue)_api_key"
+    }
+
+    public var keyPage: URL? {
+        switch self {
+        case .claude: URL(string: "https://console.anthropic.com/settings/keys")
+        case .openai: URL(string: "https://platform.openai.com/api-keys")
+        case .gemini: URL(string: "https://aistudio.google.com/apikey")
+        case .openrouter: URL(string: "https://openrouter.ai/keys")
+        case .local: nil
+        }
+    }
+
+    public var modelPlaceholder: String {
+        switch self {
+        case .openai: "e.g. a gpt- or o- model"
+        case .gemini: "e.g. a gemini- model"
+        case .openrouter: "e.g. vendor/model-name"
+        case .claude, .local: "model name"
+        }
+    }
+
+    /// Figures are sent as images to providers whose current models all read images.
+    public var sendsImages: Bool { self == .openai || self == .gemini }
+
+    public var extraHeaders: [String: String] {
+        self == .openrouter ? ["X-Title": "AIME Shuffler"] : [:]
+    }
+}
+
+/// What the user picked in Settings.
 public enum ProviderChoice: String, Codable, Sendable, CaseIterable {
-    case automatic, local, claude
+    case automatic, local, claude, openai, gemini, openrouter
+
+    public var provider: AIProvider? { AIProvider(rawValue: rawValue) }
 }
 
 public enum ProviderRoute: Equatable, Sendable {
-    case local
-    case claude
+    case use(AIProvider)
     case unavailable(String)
 }
 
 public enum ProviderRouter {
-    public static func route(preference: ProviderChoice, localReachable: Bool, hasClaudeKey: Bool) -> ProviderRoute {
+    /// - configured: cloud providers that have an API key (and a model, where one is required).
+    /// - fallback: the cloud provider Automatic uses when the local model isn't reachable.
+    public static func route(preference: ProviderChoice, localReachable: Bool,
+                             configured: Set<AIProvider>, fallback: AIProvider = .claude) -> ProviderRoute {
         switch preference {
-        case .local:
-            return localReachable ? .local : .unavailable("The local model server isn't reachable. Check Wi-Fi, the SSH tunnel or Tailscale.")
-        case .claude:
-            return hasClaudeKey ? .claude : .unavailable("Add your Anthropic API key in Settings.")
         case .automatic:
-            if localReachable { return .local }
-            if hasClaudeKey { return .claude }
-            return .unavailable("No local model reachable and no Anthropic API key set.")
+            if localReachable { return .use(.local) }
+            if configured.contains(fallback) { return .use(fallback) }
+            if let any = AIProvider.cloud.first(where: configured.contains) { return .use(any) }
+            return .unavailable("No local model reachable and no API key set. Add one in Settings.")
+        default:
+            let p = preference.provider!
+            if p == .local {
+                return localReachable ? .use(.local)
+                    : .unavailable("The local model server isn't reachable. Check Wi-Fi, the SSH tunnel or Tailscale.")
+            }
+            return configured.contains(p) ? .use(p)
+                : .unavailable("Add your \(p.displayName) API key\(p == .claude ? "" : " and model") in Settings.")
         }
     }
 }

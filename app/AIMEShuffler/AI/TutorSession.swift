@@ -31,8 +31,8 @@ struct ChatItem: Codable, Identifiable, Equatable {
     var error: String?
     var routeLabel = ""
 
-    /// Wire-format history per provider. Switching provider mid-conversation starts
-    /// that provider's history from the visible transcript.
+    /// Wire-format history: one for Claude's Messages API, one shared by every
+    /// OpenAI-style provider (local, OpenAI, Gemini, OpenRouter use the same format).
     private var claudeHistory: [JSONValue] = []
     private var localHistory: [JSONValue] = []
     private var thread: TutorThread?
@@ -84,7 +84,7 @@ struct ChatItem: Codable, Identifiable, Equatable {
 
     var route: ProviderRoute {
         ProviderRouter.route(preference: settings.providerChoice, localReachable: reachability.reachable,
-                             hasClaudeKey: settings.hasAnthropicKey)
+                             configured: settings.configuredProviders, fallback: settings.fallbackProvider)
     }
 
     // MARK: sending
@@ -114,18 +114,16 @@ struct ChatItem: Codable, Identifiable, Equatable {
         switch route {
         case .unavailable(let why):
             items.append(ChatItem(role: .notice, text: why))
-        case .claude:
+        case .use(.claude):
             routeLabel = settings.claudeModel.label
             claudeHistory.append(Anthropic.userMessage([Anthropic.text(userText)]))
             await loop(provider: .claude)
-        case .local:
-            routeLabel = "Local · \(settings.localModel)"
+        case .use(let p):
+            routeLabel = "\(p.displayName) · \(settings.model(for: p))"
             localHistory.append(OpenAICompatible.userMessage(userText))
-            await loop(provider: .local)
+            await loop(provider: p)
         }
     }
-
-    private enum Which { case claude, local }
 
     private func problemContextBlocks() -> [JSONValue] {
         var blocks = [Anthropic.text(Tutor.problemContext(problem, solutions: solutions))]
@@ -133,7 +131,7 @@ struct ChatItem: Codable, Identifiable, Equatable {
         return blocks
     }
 
-    private func loop(provider: Which) async {
+    private func loop(provider: AIProvider) async {
         var toolsEnabled = true
         for _ in 0..<8 {  // tool-use rounds per user message
             if Task.isCancelled { return }
@@ -145,11 +143,12 @@ struct ChatItem: Codable, Identifiable, Equatable {
                                                  system: Tutor.systemPrompt, problemContext: problemContextBlocks(),
                                                  history: claudeHistory, tools: tools)
                 request = Anthropic.urlRequest(apiKey: settings.anthropicKey ?? "", body: body)
-            case .local:
-                guard let ep = settings.localEndpoint else { return }
+            default:
+                guard let ep = settings.endpoint(for: provider) else { return }
                 let body = OpenAICompatible.requestBody(endpoint: ep, system: Tutor.systemPrompt,
                                                         problemContext: Tutor.problemContext(problem, solutions: solutions),
-                                                        history: localHistory, tools: tools)
+                                                        history: localHistory, tools: tools,
+                                                        figurePNGBase64: provider.sendsImages ? figurePNG?.base64EncodedString() : nil)
                 request = OpenAICompatible.urlRequest(endpoint: ep, body: body)
             }
 
@@ -179,21 +178,21 @@ struct ChatItem: Codable, Identifiable, Equatable {
             } catch {
                 self.error = error.localizedDescription
                 // A local server that rejects `tools` gets one retry without them.
-                if provider == .local, toolsEnabled, "\(error)".contains("tool") {
+                if provider != .claude, toolsEnabled, "\(error)".contains("tool") {
                     toolsEnabled = false
                     items.removeLast()
-                    items.append(ChatItem(role: .notice, text: "This local model doesn't accept tools; whiteboard drawing is off for it."))
+                    items.append(ChatItem(role: .notice, text: "This model doesn't accept tools; whiteboard drawing is off for it."))
                     continue
                 }
                 return
             }
-            if turn == nil, provider == .local, !localAcc.done { turn = localAcc.turn() }  // server closed without [DONE]
+            if turn == nil, provider != .claude, !localAcc.done { turn = localAcc.turn() }  // server closed without [DONE]
             guard let turn else { return }
             items[items.count - 1] = reply
 
             switch provider {
             case .claude: claudeHistory.append(turn.historyMessage)
-            case .local: localHistory.append(turn.historyMessage)
+            default: localHistory.append(turn.historyMessage)
             }
 
             switch turn.stopReason {
@@ -210,7 +209,7 @@ struct ChatItem: Codable, Identifiable, Equatable {
                 items[items.count - 1] = last
                 switch provider {
                 case .claude: claudeHistory.append(Anthropic.toolResults(results))
-                case .local: localHistory += OpenAICompatible.toolResults(results)
+                default: localHistory += OpenAICompatible.toolResults(results)
                 }
                 continue
             case .pauseTurn:

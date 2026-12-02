@@ -4,18 +4,30 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
-    @State private var apiKey = ""
-    @State private var localKey = ""
+    // Edited here, saved on Done. Keys go to the Keychain.
+    @State private var keys: [AIProvider: String] = [:]
+    @State private var models: [AIProvider: String] = [:]
+    @State private var modelLists: [AIProvider: [String]] = [:]
+    @State private var loading: AIProvider?
+    @State private var loadErrors: [AIProvider: String] = [:]
+
+    private let openAIStyle: [AIProvider] = [.openai, .gemini, .openrouter]
 
     var body: some View {
         @Bindable var s = app.settings
         NavigationStack {
             Form {
                 Section("Which AI") {
-                    Picker("Provider", selection: $s.providerChoice) {
-                        Text("Automatic: local when reachable, else Claude").tag(ProviderChoice.automatic)
-                        Text("Always local").tag(ProviderChoice.local)
-                        Text("Always Claude").tag(ProviderChoice.claude)
+                    Picker("Use", selection: $s.providerChoice) {
+                        Text("Automatic").tag(ProviderChoice.automatic)
+                        ForEach(AIProvider.allCases) { p in
+                            Text(p.displayName).tag(ProviderChoice(rawValue: p.rawValue)!)
+                        }
+                    }
+                    if s.providerChoice == .automatic {
+                        Picker("When the local model isn't reachable, use", selection: $s.fallbackProvider) {
+                            ForEach(AIProvider.cloud) { Text($0.displayName).tag($0) }
+                        }
                     }
                     LabeledContent("Local server") {
                         HStack {
@@ -33,14 +45,14 @@ struct SettingsView: View {
                         .keyboardType(.URL)
                         #endif
                     TextField("Model name", text: $s.localModel).autocorrectionDisabled()
-                    SecureField("API key (optional)", text: $localKey)
+                    SecureField("API key (optional)", text: key(.local))
                 } header: {
                     Text("Local model (OpenAI-compatible)")
                 } footer: {
                     Text("Ollama: http://<lab-ip>:11434/v1 · LM Studio: http://<lab-ip>:1234/v1. Away from home, use Tailscale (http://<lab>.<tailnet>.ts.net:11434/v1) or an SSH tunnel to 127.0.0.1.")
                 }
                 Section {
-                    SecureField("Anthropic API key", text: $apiKey)
+                    SecureField("Anthropic API key", text: key(.claude))
                     Picker("Model", selection: $s.claudeModel) {
                         ForEach(Anthropic.Model.allCases, id: \.self) { Text($0.label).tag($0) }
                     }
@@ -50,7 +62,24 @@ struct SettingsView: View {
                 } header: {
                     Text("Claude")
                 } footer: {
-                    Text("The key is stored in your Keychain and synced with iCloud Keychain. Requests go straight from this device to api.anthropic.com.")
+                    keyFooter(.claude)
+                }
+                ForEach(openAIStyle) { p in
+                    Section {
+                        SecureField("\(p.displayName) API key", text: key(p))
+                        HStack {
+                            TextField("Model", text: model(p), prompt: Text(p.modelPlaceholder))
+                                .autocorrectionDisabled()
+                            modelMenu(p)
+                        }
+                        if let err = loadErrors[p] {
+                            Text(err).font(.caption).foregroundStyle(.red)
+                        }
+                    } header: {
+                        Text(p.displayName)
+                    } footer: {
+                        keyFooter(p)
+                    }
                 }
                 Section("Sync") {
                     Toggle("Sync progress with iCloud (restart to apply)", isOn: $s.iCloudSync)
@@ -60,22 +89,81 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
-                        app.settings.anthropicKey = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
-                        app.settings.localAPIKey = localKey
-                        Task { await app.reachability.probe() }
-                        dismiss()
-                    }
+                    Button("Done") { save(); dismiss() }
                 }
             }
-            .onAppear {
-                apiKey = app.settings.anthropicKey ?? ""
-                localKey = app.settings.localAPIKey ?? ""
-            }
+            .onAppear(perform: load)
         }
         #if os(macOS)
-        .frame(minWidth: 520, minHeight: 560)
+        .frame(minWidth: 540, minHeight: 620)
         #endif
+    }
+
+    // MARK: pieces
+
+    private func key(_ p: AIProvider) -> Binding<String> {
+        Binding(get: { keys[p] ?? "" }, set: { keys[p] = $0 })
+    }
+
+    private func model(_ p: AIProvider) -> Binding<String> {
+        Binding(get: { models[p] ?? "" }, set: { models[p] = $0 })
+    }
+
+    @ViewBuilder private func keyFooter(_ p: AIProvider) -> some View {
+        HStack(spacing: 4) {
+            Text("Stored in your Keychain. Requests go straight from this device to \(p.displayName).")
+            if let url = p.keyPage { Link("Get a key", destination: url) }
+        }
+    }
+
+    private func modelMenu(_ p: AIProvider) -> some View {
+        Menu {
+            if let list = modelLists[p], !list.isEmpty {
+                ForEach(list, id: \.self) { m in Button(m) { models[p] = m } }
+            } else {
+                Text("Press to load the list")
+            }
+        } label: {
+            if loading == p { ProgressView().controlSize(.small) } else { Text("Models") }
+        } primaryAction: {
+            Task { await loadModels(p) }
+        }
+        .fixedSize()
+        .disabled((keys[p] ?? "").isEmpty)
+        .help("Load the models your key can use")
+    }
+
+    // MARK: actions
+
+    private func load() {
+        for p in AIProvider.allCases { keys[p] = app.settings.apiKey(for: p) ?? "" }
+        for p in openAIStyle { models[p] = app.settings.model(for: p) }
+    }
+
+    private func save() {
+        for p in AIProvider.allCases { app.settings.setAPIKey(keys[p], for: p) }
+        for p in openAIStyle { app.settings.setModel(models[p] ?? "", for: p) }
+        Task { await app.reachability.probe() }
+    }
+
+    private func loadModels(_ p: AIProvider) async {
+        guard let base = p.defaultBaseURL, let k = keys[p], !k.isEmpty else { return }
+        loading = p
+        loadErrors[p] = nil
+        defer { loading = nil }
+        let ep = OpenAICompatible.Endpoint(baseURL: base, model: "", apiKey: k, extraHeaders: p.extraHeaders)
+        do {
+            let (data, resp) = try await URLSession.shared.data(for: OpenAICompatible.modelsRequest(endpoint: ep))
+            if let http = resp as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+                loadErrors[p] = "\(p.displayName) answered \(http.statusCode). Check the key."
+                return
+            }
+            let ids = OpenAICompatible.parseModelIDs(data)
+            modelLists[p] = ids
+            if ids.isEmpty { loadErrors[p] = "No models returned." }
+        } catch {
+            loadErrors[p] = error.localizedDescription
+        }
     }
 }
 

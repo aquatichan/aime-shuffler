@@ -70,16 +70,60 @@ enum Keychain {
     var iCloudSync: Bool {
         didSet { d.set(iCloudSync, forKey: "iCloudSync") }
     }
+    /// The cloud provider Automatic uses when the local model isn't reachable.
+    var fallbackProvider: AIProvider {
+        didSet { d.set(fallbackProvider.rawValue, forKey: "fallbackProvider") }
+    }
+    /// Model ids for the OpenAI-compatible cloud providers, keyed by provider rawValue.
+    var cloudModels: [String: String] {
+        didSet { d.set(cloudModels, forKey: "cloudModels") }
+    }
 
-    /// Cached so views can check it cheaply; the key itself stays in the Keychain.
-    private(set) var hasAnthropicKey = Keychain.get("anthropic_api_key")?.isEmpty == false
+    func model(for p: AIProvider) -> String {
+        switch p {
+        case .claude: claudeModel.rawValue
+        case .local: localModel
+        default: cloudModels[p.rawValue] ?? ""
+        }
+    }
+
+    func setModel(_ m: String, for p: AIProvider) {
+        cloudModels[p.rawValue] = m.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Which providers have a key stored (cached so views don't hit the Keychain on every render).
+    private(set) var providersWithKey: Set<AIProvider> = Set(AIProvider.cloud.filter { Keychain.get($0.keyAccount)?.isEmpty == false })
+
+    func apiKey(for p: AIProvider) -> String? {
+        p == .local ? localAPIKey : Keychain.get(p.keyAccount)
+    }
+
+    func setAPIKey(_ key: String?, for p: AIProvider) {
+        let k = key?.trimmingCharacters(in: .whitespacesAndNewlines)
+        if p == .local { localAPIKey = k; return }
+        Keychain.set(k, for: p.keyAccount)
+        if k?.isEmpty == false { providersWithKey.insert(p) } else { providersWithKey.remove(p) }
+    }
+
+    /// Cloud providers ready to use: a key, plus a model for the OpenAI-compatible ones.
+    var configuredProviders: Set<AIProvider> {
+        providersWithKey.filter { $0 == .claude || !model(for: $0).isEmpty }
+    }
+
+    /// OpenAI-style endpoint for every provider except Claude.
+    func endpoint(for p: AIProvider) -> OpenAICompatible.Endpoint? {
+        switch p {
+        case .claude: nil
+        case .local: localEndpoint
+        default: OpenAICompatible.Endpoint.cloud(p, apiKey: apiKey(for: p), model: model(for: p))
+        }
+    }
+
+    var hasAnthropicKey: Bool { providersWithKey.contains(.claude) }
 
     var anthropicKey: String? {
-        get { Keychain.get("anthropic_api_key") }
-        set {
-            Keychain.set(newValue, for: "anthropic_api_key")
-            hasAnthropicKey = newValue?.isEmpty == false
-        }
+        get { apiKey(for: .claude) }
+        set { setAPIKey(newValue, for: .claude) }
     }
     var localAPIKey: String? {
         get { Keychain.get("local_api_key") }
@@ -96,6 +140,8 @@ enum Keychain {
         unseenOnly = d.bool(forKey: "unseenOnly")
         weighted = d.object(forKey: "weighted") as? Bool ?? true
         iCloudSync = d.bool(forKey: "iCloudSync")
+        fallbackProvider = AIProvider(rawValue: d.string(forKey: "fallbackProvider") ?? "") ?? .claude
+        cloudModels = d.dictionary(forKey: "cloudModels") as? [String: String] ?? [:]
     }
 
     var localEndpoint: OpenAICompatible.Endpoint? {

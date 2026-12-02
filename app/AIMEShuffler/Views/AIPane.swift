@@ -74,16 +74,16 @@ struct ChatView: View {
 
     private var routeText: String {
         switch tutor.route {
-        case .local: "Local · \(app.settings.localModel)"
-        case .claude: app.settings.claudeModel.label
+        case .use(.claude): app.settings.claudeModel.label
+        case .use(let p): "\(p.displayName) · \(app.settings.model(for: p))"
         case .unavailable(let why): why
         }
     }
 
     private var dotColor: Color {
         switch tutor.route {
-        case .local: .green
-        case .claude: .blue
+        case .use(.local): .green
+        case .use: .blue
         case .unavailable: .orange
         }
     }

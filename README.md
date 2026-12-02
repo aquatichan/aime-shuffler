@@ -80,10 +80,18 @@ Each day picks one problem: AIME 1–5 level on Monday and Tuesday, 11–15 leve
 
 ## AI setup
 
-Settings → Which AI:
+Settings → Which AI. Providers:
 
-- **Local model**: any OpenAI-compatible server (Ollama, LM Studio, llama.cpp, vLLM, mlx-lm). At home, point it at the lab machine's LAN address, e.g. `http://192.168.1.20:11434/v1`. Away from home, use Tailscale (`http://<lab>.<tailnet>.ts.net:11434/v1`) or forward a port over SSH to `127.0.0.1`.
-- **Claude**: paste an Anthropic API key. It is stored in the Keychain and synced with iCloud Keychain. The default model is Claude Opus 5.5; the Thinking setting maps to effort low / medium / high.
-- **Automatic** (default): the app checks the local server (`GET /models`, 1.5 s timeout) whenever the network changes, uses it when it answers, and falls back to Claude otherwise. The chat header shows which one is active.
+| Provider | What you enter | Notes |
+|---|---|---|
+| Local model | Base URL + model name | Any OpenAI-compatible server (Ollama, LM Studio, llama.cpp, vLLM, mlx-lm). At home use the lab's LAN address, e.g. `http://192.168.1.20:11434/v1`; away, Tailscale or an SSH tunnel to `127.0.0.1`. |
+| Claude | Anthropic API key | Model and thinking level pickers. Default Claude Opus 5.5. |
+| OpenAI | API key + model | |
+| Gemini | API key + model | Uses Gemini's OpenAI-compatible endpoint. |
+| OpenRouter | API key + model | One key for many vendors' models (`vendor/model` names). |
+
+For OpenAI, Gemini and OpenRouter, the **Models** button loads the list of models your key can use, so you don't have to type names. Keys are stored in the Keychain and synced with iCloud Keychain; requests go straight from your device to the provider.
+
+**Automatic** (the default) uses the local model whenever it answers (`GET /models`, 1.5 s timeout, checked on every network change) and otherwise the cloud provider you pick under "When the local model isn't reachable, use". If that one has no key, it takes any other provider that has one. The chat header shows which provider and model are answering. The problem figure is sent as an image to OpenAI and Gemini; Claude gets the image and the Asymptote source.
 
 The tutor gets the problem, its figure (image plus Asymptote source when there is one), the official answer and the published solutions. Its instructions tell it not to reveal any of them above the hint level you asked for. It can draw on the whiteboard (angle marks, equal ticks, auxiliary lines, labels, highlighted regions, named step frames) and search the bank for similar problems.
