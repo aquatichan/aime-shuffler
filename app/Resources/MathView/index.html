@@ -35,6 +35,20 @@
   details.thinking summary { cursor: pointer; }
   .boardlink { display: inline-block; margin-top: 4px; font-size: 0.85em; padding: 3px 10px;
     border: 1px solid var(--border); border-radius: 999px; text-decoration: none; }
+  body.page #root { padding: 4px 18px 28px; }
+  body.page .statement { font-size: 1.08em; }
+  .choices { margin: 10px 0 4px; display: grid; gap: 4px; }
+  .choice { display: flex; gap: 8px; align-items: baseline; }
+  .choice p { margin: 0; }
+  img.figure { display: block; max-width: 100%; max-height: 360px; margin: 12px auto; border-radius: 6px; background: #fff; }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 18px 0; }
+  h3 { font-size: 1em; margin: 0 0 8px; }
+  .muted { color: var(--muted); }
+  details.solution { background: var(--card); border-radius: 10px; padding: 10px 14px; margin: 10px 0; }
+  details.solution summary { cursor: pointer; font-weight: 600; margin-bottom: 6px; }
+  .solbody { font-size: 0.96em; }
+  .sollinks { display: flex; justify-content: space-between; font-size: 0.8em; margin-top: 4px; }
+  .attribution { color: var(--muted); font-size: 0.75em; }
   .cursor::after { content: "▍"; color: var(--muted); animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
 </style>
@@ -51,6 +65,7 @@
     let s = (src || "")
       .replace(/\[asy\][\s\S]*?\[\/asy\]/gi, "")              // figures are shown natively
       .replace(/\\begin\{tikzpicture\}[\s\S]*?\\end\{tikzpicture\}/g, "")
+      .replace(/\\(begin|end)\{tabular\}/g, "\\$1{array}")
       .replace(/\$\$[\s\S]+?\$\$/g, keep)
       .replace(/\\\[[\s\S]+?\\\]/g, keep)
       .replace(/\\\([\s\S]+?\\\)/g, keep)
@@ -67,7 +82,12 @@
         { left: "$", right: "$", display: false }, { left: "\\(", right: "\\)", display: false },
       ],
       throwOnError: false, strict: "ignore",
-      macros: { "\\textdollar": "\\$", "\\qquad": "\\quad\\quad" },
+      // Commands from AoPS/AIME sources that KaTeX doesn't define.
+      macros: {
+        "\\textdollar": "\\$", "\\mbox": "\\text{#1}", "\\textsc": "\\text{#1}",
+        "\\overarc": "\\overgroup{#1}", "\\wideparen": "\\overgroup{#1}", "\\arc": "\\overgroup{#1}",
+        "\\hdots": "\\ldots", "\\emph": "\\textit{#1}",
+      },
     });
   }
   function postHeight() {
@@ -76,11 +96,49 @@
   }
   new ResizeObserver(postHeight).observe(document.getElementById("root"));
 
-  // payload: {kind:"doc", markdown} | {kind:"chat", items:[{role,text,thinking,model,board,streaming}]}
+  // A whole problem page: statement, choices, figure, then (when revealed) the solutions.
+  // Links: aime://explain/<i> asks the tutor about solution i; http(s) opens the browser.
+  function renderProblem(p) {
+    let h = "";
+    if (p.showStatement) {
+      h += `<div class="statement">${renderMarkdown(p.statement)}</div>`;
+      if (p.choices && p.choices.length) {
+        h += `<div class="choices">` + p.choices.map(([k, v]) =>
+          `<div class="choice"><b>(${escapeHTML(k)})</b> ${renderMarkdown("$" + v + "$")}</div>`).join("") + `</div>`;
+      }
+      if (p.figure) h += `<img class="figure" src="${p.figure}" alt="Figure">`;
+    }
+    if (p.showSolutions) {
+      if (p.showStatement) h += `<hr>`;
+      h += `<h3>Solutions</h3>`;
+      if (!p.revealed) {
+        h += `<p class="muted">Hidden until you submit a correct answer or press Reveal.</p>`;
+      } else {
+        if (p.answer) h += renderMarkdown(`**Answer:** ${p.answer}`);
+        if (!p.solutions.length) h += `<p class="muted">No written solution in the bank for this problem yet.</p>`;
+        p.solutions.forEach((sol, i) => {
+          const src = sol.source ? `<a href="${escapeHTML(sol.source)}">Source</a>` : "";
+          h += `<details class="solution" open><summary>${escapeHTML(sol.title)}</summary>` +
+               `<div class="solbody">${renderMarkdown(sol.body)}</div>` +
+               `<div class="sollinks"><a href="aime://explain/${i}">Explain this with AI</a>${src}</div></details>`;
+        });
+        if (p.aops) h += `<p><a href="${escapeHTML(p.aops)}">↗ More solutions on AoPS</a></p>`;
+        if (p.attribution) h += `<p class="attribution">${escapeHTML(p.attribution)}</p>`;
+      }
+    }
+    return h;
+  }
+
+  // payload: {kind:"doc", markdown} | {kind:"problem", ...} | {kind:"chat", items:[{role,text,thinking,model,board,streaming}]}
   window.render = function (payload) {
     const root = document.getElementById("root");
+    document.body.classList.toggle("page", payload.kind === "problem");
     if (payload.kind === "doc") {
       root.innerHTML = renderMarkdown(payload.markdown);
+    } else if (payload.kind === "problem") {
+      const y = window.scrollY;
+      root.innerHTML = renderProblem(payload);
+      if (payload.keepScroll) window.scrollTo(0, y);
     } else {
       root.innerHTML = payload.items.map((it, i) => {
         let inner = "";

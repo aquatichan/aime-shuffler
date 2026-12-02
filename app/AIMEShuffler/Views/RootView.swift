@@ -10,12 +10,13 @@ struct RootView: View {
     @State private var showSettings = false
     @State private var showImporter = false
     @State private var showMockSetup = false
+    @AppStorage("aiPanelVisible") private var aiPanelVisible = true
     @State private var sidebar: NavigationSplitViewVisibility = .automatic
 
     var body: some View {
         NavigationSplitView(columnVisibility: $sidebar) {
             FilterSidebar(showSettings: $showSettings, showImporter: $showImporter, showMockSetup: $showMockSetup)
-                .navigationSplitViewColumnWidth(min: 220, ideal: 260)
+                .navigationSplitViewColumnWidth(min: 180, ideal: 250, max: 420)
         } detail: {
             Group {
                 if let err = app.storeError {
@@ -44,6 +45,14 @@ struct RootView: View {
                 if app.mock == nil {
                     ToolbarItem(placement: .primaryAction) {
                         Button { app.shuffle() } label: { Label("Shuffle", systemImage: "shuffle") }
+                    }
+                    if app.practice != nil {
+                        ToolbarItem(placement: .primaryAction) {
+                            Button { withAnimation { aiPanelVisible.toggle() } } label: {
+                                Label(aiPanelVisible ? "Hide AI Panel" : "Show AI Panel", systemImage: "sidebar.right")
+                            }
+                            .help("Show or hide the AI panel (⌥⌘A)")
+                        }
                     }
                 }
             }
@@ -79,6 +88,8 @@ struct PracticeView: View {
     @Bindable var practice: PracticeModel
     @Environment(\.horizontalSizeClass) private var hSize
     @State private var phoneTab = 0
+    @AppStorage("aiPanelVisible") private var aiPanelVisible = true
+    @AppStorage("splitFraction") private var splitFraction = 0.5
 
     var body: some View {
         #if os(iOS)
@@ -89,23 +100,20 @@ struct PracticeView: View {
     }
 
     private var twoColumn: some View {
-        HStack(spacing: 0) {
-            ProblemPane(problem: practice.problem, solutions: practice.solutions, figureURL: practice.figureURL, practice: practice)
-                .frame(minWidth: 320, maxWidth: .infinity)
-            Divider()
+        ResizableSplit(fraction: $splitFraction, showRight: aiPanelVisible) {
+            ProblemPane(practice: practice)
+        } right: {
             AIPane(practice: practice)
-                .frame(minWidth: 320, maxWidth: .infinity)
         }
     }
 
     private var phoneLayout: some View {
         TabView(selection: $phoneTab) {
             Tab("Problem", systemImage: "doc.text", value: 0) {
-                ProblemPane(problem: practice.problem, solutions: practice.solutions, figureURL: practice.figureURL,
-                            practice: practice, showSolutionsInline: false)
+                ProblemPane(practice: practice, showSolutionsInline: false)
             }
             Tab("Solutions", systemImage: "lightbulb", value: 1) {
-                ScrollView { SolutionsSection(problem: practice.problem, solutions: practice.solutions, practice: practice).padding() }
+                SolutionsPage(practice: practice)
             }
             Tab("Chat", systemImage: "bubble.left.and.bubble.right", value: 2) {
                 ChatView(practice: practice)

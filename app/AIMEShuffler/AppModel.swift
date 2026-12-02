@@ -219,6 +219,18 @@ import SwiftUI
 
     var elapsed: Double { (finishedAt ?? .now).timeIntervalSince(startedAt) }
 
+    func page(showStatement: Bool = true, showSolutions: Bool = true) -> ProblemPage {
+        ProblemPage.make(problem: problem, solutions: solutions, figureURL: figureURL, revealed: solutionsRevealed,
+                         showStatement: showStatement, showSolutions: showSolutions)
+    }
+
+    /// Links inside the problem page: aime://explain/<i> asks the tutor about solution i.
+    func handleLink(_ url: URL) {
+        if url.scheme == "aime", url.host() == "explain", let i = Int(url.lastPathComponent) {
+            explainSolution(i)
+        }
+    }
+
     func submit() {
         let v = AnswerChecker.check(answerText, against: problem)
         verdict = v

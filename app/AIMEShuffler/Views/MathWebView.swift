@@ -1,3 +1,4 @@
+import AIMECore
 import SwiftUI
 import WebKit
 
@@ -6,6 +7,7 @@ import WebKit
 struct MathWebView: View {
     enum Content: Equatable {
         case doc(String)
+        case problem(ProblemPage)
         case chat([ChatItem], streamingLast: Bool)
     }
 
@@ -22,6 +24,9 @@ struct MathWebView: View {
     private var payload: String {
         let obj: [String: Any]
         switch content {
+        case .problem(let page):
+            let data = (try? JSONEncoder().encode(page)) ?? Data("{}".utf8)
+            return String(decoding: data, as: UTF8.self)
         case .doc(let md):
             obj = ["kind": "doc", "markdown": md]
         case .chat(let items, let streaming):
@@ -147,3 +152,64 @@ struct WebViewRep: UIViewRepresentable {
     }
 }
 #endif
+
+/// Everything the left column shows, rendered as one scrolling page so long
+/// solutions scroll naturally and wrap to the column width.
+struct ProblemPage: Encodable, Equatable {
+    struct Sol: Encodable, Equatable {
+        var title: String
+        var body: String
+        var source: String?
+    }
+
+    var kind = "problem"
+    var statement: String
+    var choices: [[String]]
+    var figure: String?  // data: URL, so the page needs no file access
+    var showStatement: Bool
+    var showSolutions: Bool
+    var revealed: Bool
+    var answer: String?
+    var solutions: [Sol]
+    var aops: String?
+    var attribution: String?
+    var keepScroll = true
+
+    static func make(problem p: Problem, solutions: [ProblemSolution], figureURL: URL?,
+                     revealed: Bool, showStatement: Bool = true, showSolutions: Bool = true) -> ProblemPage {
+        var answer: String?
+        if let a = p.answer {
+            if p.answerFormat == .choice {
+                answer = "(\(a)) $\(p.choices[a] ?? "")$"
+            } else {
+                answer = a.components(separatedBy: " or ").map { "$\($0)$" }.joined(separator: " or ")
+            }
+        }
+        let aops = ["AIME", "AMC 12", "AHSME"].contains(p.contest) && (p.sourceURL ?? "").contains("artofproblemsolving.com")
+            ? p.sourceURL : nil
+        return ProblemPage(
+            statement: p.statement,
+            choices: p.choices.keys.sorted().map { [$0, p.choices[$0]!] },
+            figure: figureURL.flatMap(dataURL(for:)),
+            showStatement: showStatement,
+            showSolutions: showSolutions,
+            revealed: revealed,
+            answer: answer,
+            solutions: solutions.map { s in
+                Sol(title: "Solution \(s.idx + 1)" + (s.author.map { " · \($0)" } ?? ""), body: s.body, source: s.sourceURL)
+            },
+            aops: aops,
+            attribution: p.attribution
+        )
+    }
+
+    private static var cache: [URL: String] = [:]
+
+    static func dataURL(for url: URL) -> String? {
+        if let hit = cache[url] { return hit }
+        guard let d = try? Data(contentsOf: url) else { return nil }
+        let s = "data:image/png;base64," + d.base64EncodedString()
+        cache[url] = s
+        return s
+    }
+}

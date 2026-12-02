@@ -4,6 +4,7 @@ import SwiftUI
 @main
 struct AIMEShufflerApp: App {
     @State private var app = AppModel()
+    @AppStorage("aiPanelVisible") private var aiPanelVisible = true
     let container: ModelContainer
 
     init() {
@@ -28,6 +29,11 @@ struct AIMEShufflerApp: App {
         .defaultSize(width: 1280, height: 820)
         #endif
         .commands {
+            SidebarCommands()  // View → Toggle Sidebar (⌃⌘S)
+            CommandGroup(after: .sidebar) {
+                Button(aiPanelVisible ? "Hide AI Panel" : "Show AI Panel") { aiPanelVisible.toggle() }
+                    .keyboardShortcut("a", modifiers: [.command, .option])
+            }
             CommandMenu("Practice") {
                 Button("Shuffle") { app.shuffle() }.keyboardShortcut("r", modifiers: .command)
                 Button("Reveal Solutions") { app.practice?.revealSolutions() }.keyboardShortcut("e", modifiers: .command)

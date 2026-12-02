@@ -121,38 +121,37 @@ struct MockExamView: View {
             Divider()
             navigator
             Divider()
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    HStack {
-                        Text("Problem \(session.index + 1)").font(.title2.bold())
-                        Spacer()
-                        Button {
-                            session.toggleFlag()
-                        } label: {
-                            Label(session.test.flagged[session.index] ? "Flagged" : "Flag",
-                                  systemImage: session.test.flagged[session.index] ? "flag.fill" : "flag")
-                        }
-                        .buttonStyle(.bordered)
-                        .tint(session.test.flagged[session.index] ? .orange : .secondary)
-                    }
-                    MathWebView(content: .doc(session.current.statement))
-                    if let url = session.figureURLs[session.index] { FigureView(url: url) }
-                    answerField
-                    HStack {
-                        Button("Previous") { session.go(to: session.index - 1) }
-                            .disabled(session.index == 0)
-                            .keyboardShortcut(.leftArrow, modifiers: .command)
-                        Spacer()
-                        Button("Next") { session.go(to: session.index + 1) }
-                            .disabled(session.index == session.problems.count - 1)
-                            .keyboardShortcut(.rightArrow, modifiers: .command)
-                    }
-                    .buttonStyle(.bordered)
+            HStack {
+                Text("Problem \(session.index + 1)").font(.title2.bold())
+                Spacer()
+                Button {
+                    session.toggleFlag()
+                } label: {
+                    Label(session.test.flagged[session.index] ? "Flagged" : "Flag",
+                          systemImage: session.test.flagged[session.index] ? "flag.fill" : "flag")
                 }
-                .padding()
-                .frame(maxWidth: 820)
-                .frame(maxWidth: .infinity)
+                .buttonStyle(.bordered)
+                .tint(session.test.flagged[session.index] ? .orange : .secondary)
             }
+            .padding(.horizontal)
+            .padding(.top, 12)
+            .frame(maxWidth: 860)
+            // Statement, choices and figure scroll on their own; the answer bar stays put.
+            MathWebView(content: .problem(examPage), scrollsInternally: true)
+                .frame(maxWidth: 860)
+            Divider()
+            HStack(spacing: 12) {
+                Button("Previous") { session.go(to: session.index - 1) }
+                    .disabled(session.index == 0)
+                    .keyboardShortcut(.leftArrow, modifiers: .command)
+                answerField
+                Button("Next") { session.go(to: session.index + 1) }
+                    .disabled(session.index == session.problems.count - 1)
+                    .keyboardShortcut(.rightArrow, modifiers: .command)
+            }
+            .buttonStyle(.bordered)
+            .padding(12)
+            .frame(maxWidth: 860)
         }
         .confirmationDialog("Submit the test?", isPresented: $confirmSubmit) {
             Button("Submit") { session.submit() }
@@ -205,6 +204,14 @@ struct MockExamView: View {
             }
             .padding(.horizontal).padding(.vertical, 8)
         }
+    }
+
+    /// One web view is reused for all 15 problems, so start each one at the top.
+    private var examPage: ProblemPage {
+        var page = ProblemPage.make(problem: session.current, solutions: [], figureURL: session.figureURLs[session.index],
+                                    revealed: false, showSolutions: false)
+        page.keepScroll = false
+        return page
     }
 
     private var answerField: some View {
