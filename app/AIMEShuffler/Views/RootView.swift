@@ -33,7 +33,11 @@ struct RootView: View {
                     PracticeView(practice: p).id(p.problem.id)
                 } else {
                     ContentUnavailableView {
-                        Label("Ready when you are", systemImage: "shuffle")
+                        Label {
+                            Text("Ready when you are")
+                        } icon: {
+                            Image("Logo").resizable().scaledToFit().frame(width: 72, height: 72)
+                        }
                     } description: {
                         Text(app.emptyFilterMessage ?? "Press Shuffle for a random AIME-level problem.")
                     } actions: {

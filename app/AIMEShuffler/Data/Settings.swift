@@ -113,9 +113,9 @@ enum Keychain {
     /// OpenAI-style endpoint for every provider except Claude.
     func endpoint(for p: AIProvider) -> OpenAICompatible.Endpoint? {
         switch p {
-        case .claude: nil
-        case .local: localEndpoint
-        default: OpenAICompatible.Endpoint.cloud(p, apiKey: apiKey(for: p), model: model(for: p))
+        case .claude: return nil
+        case .local: return localEndpoint
+        default: return OpenAICompatible.Endpoint.cloud(p, apiKey: apiKey(for: p), model: model(for: p))
         }
     }
 

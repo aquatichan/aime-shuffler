@@ -9,3 +9,5 @@ AIMEShuffler/Info.plist
 AIMEShuffler/AIMEShuffler.entitlements
 AIMEWidget/Info.plist
 AIMEWidget/AIMEWidget.entitlements
+build/
+build.log
