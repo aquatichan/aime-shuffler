@@ -153,6 +153,56 @@ final class ProblemStore: @unchecked Sendable {
         }
     }
 
+    // MARK: problem of the day
+
+    /// Pool for the daily pick: one band, 000-999 answers, nothing flagged for review.
+    func dailyPool(band: Band) throws -> [String] {
+        try dbQueue.read { db in
+            try String.fetchAll(db, sql: """
+                SELECT id FROM problem
+                WHERE band = ? AND answer_format = 'integer_0_999'
+                  AND flags NOT LIKE '%needs_review%' AND flags NOT LIKE '%answer_mismatch%'
+                """, arguments: [band.rawValue])
+        }
+    }
+
+    // MARK: mock AIME
+
+    /// Problems usable in a generated mock: AIME-format answers (000-999), a band, no review flags.
+    func mockCandidates(sources: Set<String>, excluding: Set<String>) throws -> [MockCandidate] {
+        var f = ProblemFilter()
+        f.sources = sources
+        let sql = f.sql(excluding: excluding)
+        return try dbQueue.read { db in
+            try Row.fetchAll(db, sql: """
+                SELECT id, band, difficulty, topics FROM problem
+                WHERE \(sql.whereClause) AND answer_format = 'integer_0_999' AND band IS NOT NULL
+                """, arguments: Self.arguments(sql)).compactMap { row in
+                guard let band = Band(rawValue: row["band"]) else { return nil }
+                return MockCandidate(id: row["id"], band: band, difficulty: row["difficulty"] ?? 4.5,
+                                     topics: Self.decodeArray(row["topics"] as String?))
+            }
+        }
+    }
+
+    /// Real AIMEs with all 15 problems in the bank, newest first.
+    func pastContests() throws -> [PastContest] {
+        try dbQueue.read { db in
+            try Row.fetchAll(db, sql: """
+                SELECT year, season FROM problem WHERE contest = 'AIME'
+                GROUP BY year, season HAVING COUNT(*) = 15 ORDER BY year DESC, season DESC
+                """).map { PastContest(year: $0["year"], season: $0["season"]) }
+        }
+    }
+
+    func contestProblemIDs(_ c: PastContest) throws -> [String] {
+        try dbQueue.read { db in
+            try String.fetchAll(db, sql: """
+                SELECT id FROM problem WHERE contest = 'AIME' AND year = ? AND season IS ? ORDER BY number
+                """, arguments: [c.year, c.season])
+        }
+    }
+
     func figureURL(_ relativePath: String) -> URL {
         // Paths in the bank look like "assets/<id>.png".
         assetsDirectory.deletingLastPathComponent().appending(path: relativePath)

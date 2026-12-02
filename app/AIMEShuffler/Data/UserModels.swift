@@ -76,15 +76,30 @@ import SwiftData
     init(problemID: String) { self.problemID = problemID }
 }
 
+/// A timed mock AIME. The clock is wall time from `started`, like the real test:
+/// it keeps running if the app is closed, and an unfinished test resumes on relaunch.
 @Model final class MockTest {
+    var title: String = "Mock AIME"
+    var kind: String = "generated"  // generated | past
     var started: Date = Date.now
+    var timeLimit: Double = 3 * 3600
     var finished: Date?
     var problemIDs: [String] = []
     var answers: [String] = []
+    var flagged: [Bool] = []
+    var secondsOnProblem: [Double] = []
+    var correct: [Bool] = []
     var score: Int = 0
 
-    init(problemIDs: [String]) {
+    init(title: String, kind: String, problemIDs: [String], timeLimit: Double) {
+        self.title = title
+        self.kind = kind
         self.problemIDs = problemIDs
+        self.timeLimit = timeLimit
         self.answers = Array(repeating: "", count: problemIDs.count)
+        self.flagged = Array(repeating: false, count: problemIDs.count)
+        self.secondsOnProblem = Array(repeating: 0, count: problemIDs.count)
     }
+
+    var deadline: Date { started.addingTimeInterval(timeLimit) }
 }

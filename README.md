@@ -21,7 +21,9 @@ The problem bank is built on your own machine and is for personal study. The pro
 | Difficulty: position priors → bands A1/A2/A3 | Done; pairwise LLM calibration not built yet |
 | Topic tags, dedupe, embeddings | Not built yet |
 | AIMECore (answer checking, filters, review scheduling, Claude + OpenAI-compatible streaming, board tools, tutor prompts) | Done, 20 tests passing on Linux |
-| SwiftUI app | Written, not yet compiled: needs Xcode on a Mac |
+| Mock AIME (generated on the difficulty curve, or a real past AIME; timed; results + review queue) | Core logic tested; app screens written |
+| Problem-of-the-day widget (home screen, lock screen, Mac desktop; streak) | Core logic tested; widget written |
+| SwiftUI app + widget | Written, not yet compiled: needs Xcode on a Mac |
 
 ## Building the bank
 
@@ -54,11 +56,24 @@ xcodegen
 open AIMEShuffler.xcodeproj
 ```
 
-Set your development team in the project to run on a device. iCloud sync also needs an iCloud container on that team. Without one the app stores progress locally.
+Set your development team in the project to run on a device. Both the app and the widget use the App Group `group.local.aimeshuffler` (the widget reads today's problem from it), so register that group for your team in Xcode → Signing & Capabilities on both targets. iCloud sync also needs an iCloud container on that team. Without one the app stores progress locally.
 
 You can also import a newer bank from inside the app: Sidebar → Import bank…. Progress is keyed by stable problem ids, so it carries over.
 
 Core logic tests: `cd app/Packages/AIMECore && swift test`.
+
+## Mock AIME
+
+Sidebar → Mock AIME → New mock AIME:
+
+- **Generated**: #1–5 from the AIME 1–5 band, #6–10 from 6–10, #11–15 from 11–15, easiest first within each group, with topics mixed. Only problems with 000–999 answers are used, and by default only ones you haven't seen.
+- **Real past AIME**: any AIME whose 15 problems are all in the bank.
+
+The clock is wall time (3 hours by default) and keeps running if you leave the app; an unfinished test resumes on launch and submits itself at the deadline. AI help is off until you submit. Results show the score per group of five and the time spent on each problem. Each problem is recorded as an attempt, misses go into the review queue, and tapping a row opens the problem with its solutions and the tutor.
+
+## Problem of the day
+
+Each day picks one problem: AIME 1–5 level on Monday and Tuesday, 11–15 level on Friday and Saturday, 6–10 level otherwise. The pick is seeded by the date, so every device with the same bank shows the same problem. The widget comes in small, medium and large sizes plus lock-screen sizes on iPhone. It shows the statement as plain text (no figures) and your streak of solved daily problems, and tapping it opens the problem in the app. The app precomputes 14 days whenever it comes to the foreground.
 
 ## AI setup
 

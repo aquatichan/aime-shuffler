@@ -34,6 +34,7 @@ targets:
     dependencies:
       - package: AIMECore
       - package: GRDB
+      - target: AIMEWidget  # embeds the widget extension
     info:
       path: AIMEShuffler/Info.plist
       properties:
@@ -42,6 +43,9 @@ targets:
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UISupportedInterfaceOrientations~iphone: [UIInterfaceOrientationPortrait]
         LSApplicationCategoryType: public.app-category.education
+        CFBundleURLTypes:
+          - CFBundleURLName: local.aimeshuffler.problem
+            CFBundleURLSchemes: [aimeshuffler]
         # The local model server is plain HTTP on your LAN / Tailscale / SSH tunnel.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
@@ -58,11 +62,36 @@ targets:
         com.apple.security.app-sandbox: true
         com.apple.security.network.client: true
         com.apple.security.files.user-selected.read-only: true
+        com.apple.security.application-groups: [group.local.aimeshuffler]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: local.aimeshuffler.app
         ENABLE_PREVIEWS: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+
+  AIMEWidget:
+    type: app-extension
+    supportedDestinations: [iOS, macOS]
+    sources: [AIMEWidget]
+    dependencies:
+      - package: AIMECore
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    info:
+      path: AIMEWidget/Info.plist
+      properties:
+        CFBundleDisplayName: AIME Shuffler
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: AIMEWidget/AIMEWidget.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.application-groups: [group.local.aimeshuffler]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.aimeshuffler.app.widget
+        SKIP_INSTALL: YES
 
   AIMEShufflerTests:
     type: bundle.unit-test

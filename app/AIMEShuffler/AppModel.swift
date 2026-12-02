@@ -10,8 +10,11 @@ import SwiftUI
     var store: ProblemStore?
     var storeError: String?
     var practice: PracticeModel?
+    var mock: MockSession?
     var emptyFilterMessage: String?
-    var modelContext: ModelContext?
+    var modelContext: ModelContext? {
+        didSet { if oldValue == nil { resumeUnfinishedMock(); refreshDaily() } }
+    }
 
     init() {
         let s = settings
@@ -32,7 +35,7 @@ import SwiftUI
     // MARK: shuffle
 
     func shuffle() {
-        guard let store, let ctx = modelContext else { return }
+        guard mock == nil, let store, let ctx = modelContext else { return }  // no shuffling mid-test
         let attempts = (try? ctx.fetch(FetchDescriptor<Attempt>())) ?? []
         let seen = Set(attempts.map(\.problemID))
         var excluding = settings.unseenOnly ? seen : []
@@ -71,13 +74,88 @@ import SwiftUI
         return ((try? ctx.fetch(d)) ?? []).map(\.problemID)
     }
 
-    func open(id: String) {
-        if let p = try? store?.problem(id: id) { open(p) }
+    /// `review: true` opens with solutions and the tutor unlocked and records no new attempt
+    /// (used from mock results and the review queue's history).
+    func open(id: String, review: Bool = false) {
+        if let p = try? store?.problem(id: id) { open(p, review: review) }
     }
 
-    func open(_ p: Problem) {
+    func open(_ p: Problem, review: Bool = false) {
         guard let store, let ctx = modelContext else { return }
-        practice = PracticeModel(problem: p, store: store, app: self, context: ctx)
+        mock = nil
+        practice = PracticeModel(problem: p, store: store, app: self, context: ctx, review: review)
+    }
+
+    // MARK: attempts + review
+
+    /// Records an attempt. On a final attempt the problem is (re)scheduled for review:
+    /// problems already in review always get rescheduled; new ones enter review only
+    /// when missed, revealed, slow or hint-assisted.
+    func recordAttempt(problem: Problem, answer: String, verdict: String, correct: Bool,
+                       seconds: Double, usedHints: Bool, final: Bool) {
+        guard let ctx = modelContext else { return }
+        let a = Attempt(problemID: problem.id, answer: answer, verdict: verdict, seconds: seconds,
+                        usedHints: usedHints, problem: problem)
+        ctx.insert(a)
+        guard final else { return }
+        let grade = ReviewScheduler.grade(correct: correct, usedHints: usedHints, seconds: seconds, band: problem.band)
+        let pid = problem.id
+        let rec = (try? ctx.fetch(FetchDescriptor<ReviewRecord>(predicate: #Predicate { $0.problemID == pid })))?.first
+        let next = ReviewScheduler.next(rec?.state, grade: grade, now: .now)
+        if let rec {
+            rec.state = next
+        } else if grade == .again || grade == .hard {
+            ctx.insert(ReviewRecord(problemID: pid, state: next))
+        }
+        if correct { markDailySolved(problem.id) }
+    }
+
+    // MARK: mock AIME
+
+    enum MockKind: Hashable {
+        case generated(sources: Set<String>, unseenOnly: Bool)
+        case past(PastContest)
+    }
+
+    func startMock(_ kind: MockKind, timeLimit: TimeInterval) throws {
+        guard let store, let ctx = modelContext else { return }
+        let ids: [String]
+        let title: String
+        switch kind {
+        case .generated(let sources, let unseenOnly):
+            let seen = unseenOnly ? Set(((try? ctx.fetch(FetchDescriptor<Attempt>())) ?? []).map(\.problemID)) : []
+            var rng = SystemRandomNumberGenerator()
+            ids = try MockExam.generate(from: store.mockCandidates(sources: sources, excluding: seen), using: &rng)
+            title = "Mock AIME · " + Date.now.formatted(date: .abbreviated, time: .omitted)
+        case .past(let c):
+            ids = try store.contestProblemIDs(c)
+            title = c.title
+        }
+        let test = MockTest(title: title, kind: { if case .past = kind { return "past" } else { return "generated" } }(),
+                            problemIDs: ids, timeLimit: timeLimit)
+        ctx.insert(test)
+        try? ctx.save()
+        practice = nil
+        mock = MockSession(test: test, store: store, app: self)
+    }
+
+    func openMock(_ test: MockTest) {
+        guard let store else { return }
+        practice = nil
+        mock = MockSession(test: test, store: store, app: self)
+    }
+
+    func closeMock() {
+        try? modelContext?.save()
+        mock = nil
+    }
+
+    private func resumeUnfinishedMock() {
+        guard let ctx = modelContext else { return }
+        let d = FetchDescriptor<MockTest>(predicate: #Predicate { $0.finished == nil }, sortBy: [SortDescriptor(\.started, order: .reverse)])
+        guard let t = (try? ctx.fetch(d))?.first else { return }
+        openMock(t)
+        mock?.tick()  // submits right away if the deadline passed while the app was closed
     }
 
     private func topicAccuracy(_ attempts: [Attempt]) -> [String: Double] {
@@ -103,12 +181,14 @@ import SwiftUI
     var aiTab: AITab = .chat
     private var hintsUsed = false
     private let context: ModelContext
+    private weak var app: AppModel?
 
     enum AITab: String, CaseIterable { case chat = "Chat", board = "Board" }
 
-    init(problem: Problem, store: ProblemStore, app: AppModel, context: ModelContext) {
+    init(problem: Problem, store: ProblemStore, app: AppModel, context: ModelContext, review: Bool = false) {
         self.problem = problem
         self.context = context
+        self.app = app
         solutions = (try? store.solutions(problemID: problem.id)) ?? []
         figureURL = problem.figures.first.map(store.figureURL)
         var pixelSize: CGSize?
@@ -130,6 +210,11 @@ import SwiftUI
         }()
         tutor.attach(thread)
         tutor.onBoardChanged = { [weak self] _ in self?.aiTab = .board }
+        if review {
+            solutionsRevealed = true
+            tutor.solutionsRevealed = true
+            finishedAt = startedAt
+        }
     }
 
     var elapsed: Double { (finishedAt ?? .now).timeIntervalSince(startedAt) }
@@ -173,20 +258,7 @@ import SwiftUI
     }
 
     private func record(verdict: String, correct: Bool, final: Bool) {
-        let a = Attempt(problemID: problem.id, answer: answerText, verdict: verdict, seconds: elapsed,
-                        usedHints: hintsUsed || !tutor.items.isEmpty, problem: problem)
-        context.insert(a)
-        guard final else { return }
-        // Problems already in review always get rescheduled; new ones enter review
-        // only when missed, revealed, slow or hint-assisted.
-        let grade = ReviewScheduler.grade(correct: correct, usedHints: a.usedHints, seconds: elapsed, band: problem.band)
-        let pid = problem.id
-        let rec = (try? context.fetch(FetchDescriptor<ReviewRecord>(predicate: #Predicate { $0.problemID == pid })))?.first
-        let next = ReviewScheduler.next(rec?.state, grade: grade, now: .now)
-        if let rec {
-            rec.state = next
-        } else if grade == .again || grade == .hard {
-            context.insert(ReviewRecord(problemID: pid, state: next))
-        }
+        app?.recordAttempt(problem: problem, answer: answerText, verdict: verdict, correct: correct, seconds: elapsed,
+                           usedHints: hintsUsed || !tutor.items.isEmpty, final: final)
     }
 }

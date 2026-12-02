@@ -6,13 +6,15 @@ import UniformTypeIdentifiers
 struct RootView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.modelContext) private var context
+    @Environment(\.scenePhase) private var scenePhase
     @State private var showSettings = false
     @State private var showImporter = false
+    @State private var showMockSetup = false
     @State private var sidebar: NavigationSplitViewVisibility = .automatic
 
     var body: some View {
         NavigationSplitView(columnVisibility: $sidebar) {
-            FilterSidebar(showSettings: $showSettings, showImporter: $showImporter)
+            FilterSidebar(showSettings: $showSettings, showImporter: $showImporter, showMockSetup: $showMockSetup)
                 .navigationSplitViewColumnWidth(min: 220, ideal: 260)
         } detail: {
             Group {
@@ -24,6 +26,8 @@ struct RootView: View {
                     } actions: {
                         Button("Import problems.sqlite…") { showImporter = true }
                     }
+                } else if let m = app.mock {
+                    MockExamView(session: m).id(ObjectIdentifier(m.test))
                 } else if let p = app.practice {
                     PracticeView(practice: p).id(p.problem.id)
                 } else {
@@ -37,17 +41,21 @@ struct RootView: View {
                 }
             }
             .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button { app.shuffle() } label: { Label("Shuffle", systemImage: "shuffle") }
+                if app.mock == nil {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button { app.shuffle() } label: { Label("Shuffle", systemImage: "shuffle") }
+                    }
                 }
             }
         }
         .sheet(isPresented: $showSettings) { SettingsView().environment(app) }
+        .sheet(isPresented: $showMockSetup) { MockSetupView().environment(app) }
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.database, .data]) { result in
             if case .success(let url) = result {
                 do {
                     try ProblemStore.importBank(from: url)
                     app.loadStore()
+                    app.refreshDaily()
                 } catch {
                     app.storeError = error.localizedDescription
                 }
@@ -56,6 +64,12 @@ struct RootView: View {
         .onAppear {
             app.modelContext = context
             Task { await app.reachability.probe() }
+        }
+        .onOpenURL { app.handle(url: $0) }
+        .onChange(of: scenePhase) { _, phase in
+            // Keeps the widget's precomputed days current and catches a mock whose time ran out.
+            if phase == .active { app.refreshDaily(); app.mock?.tick() }
+            if phase == .background { try? context.save() }
         }
     }
 }
@@ -108,6 +122,7 @@ struct FilterSidebar: View {
     @Environment(AppModel.self) private var app
     @Binding var showSettings: Bool
     @Binding var showImporter: Bool
+    @Binding var showMockSetup: Bool
     @Query(sort: \Attempt.date, order: .reverse) private var attempts: [Attempt]
 
     private let sources: [(String, String)] = [
@@ -134,6 +149,10 @@ struct FilterSidebar: View {
                 Toggle("Integer / multiple-choice answers only", isOn: $settings.filter.aimeFormatOnly)
                 Toggle("Favor weak topics and reviews", isOn: $settings.weighted)
             }
+            Section {
+                Button { app.openToday() } label: { Label("Problem of the day", systemImage: "calendar") }
+            }
+            MockSidebarSection(showSetup: $showMockSetup)
             Section("Review") {
                 let due = app.reviewQueue()
                 Button("Due for review (\(due.count))") {
