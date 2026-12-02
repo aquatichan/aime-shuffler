@@ -6,7 +6,13 @@ cd "$(dirname "$0")/.."
 
 git pull --ff-only || echo "(git pull skipped: local changes or no network)"
 [ -f Resources/MathView/vendor/katex.min.js ] || ./scripts/fetch-katex.sh
-[ -f Resources/Bank/problems.sqlite ] || cp ../pipeline/dist/problems.sqlite Resources/Bank/ 2>/dev/null || true
+# Copy the problem bank (and its figures) whenever the pipeline has built a newer one.
+BANK=../pipeline/dist/problems.sqlite
+if [ -f "$BANK" ] && { [ ! -f Resources/Bank/problems.sqlite ] || [ "$BANK" -nt Resources/Bank/problems.sqlite ]; }; then
+  echo "Copying the newest problem bank into the app"
+  cp "$BANK" Resources/Bank/problems.sqlite
+  [ -d ../pipeline/dist/assets ] && rm -rf Resources/Bank/assets && cp -R ../pipeline/dist/assets Resources/Bank/assets
+fi
 xcodegen -q || { echo "xcodegen failed (brew install xcodegen)"; exit 1; }
 
 echo "Building… (the first build takes a few minutes)"
