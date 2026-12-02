@@ -145,3 +145,20 @@ def test_token_limit_parameter_names():
     seen.clear()
     X.call(client, "http://x/v1", "k", "m", [], "openrouter")  # starts with max_tokens, swaps on the 400
     assert seen == [["max_tokens"], ["max_completion_tokens"]]
+
+
+def test_network_errors_skip_rounds_then_stop(tmp_path, monkeypatch, capsys):
+    sets = [PdfSet("hmmt", "HMMT February", y, "feb", "geo", f"https://example.org/{y}.pdf") for y in range(2010, 2016)]
+    monkeypatch.setattr(X, "WORK", tmp_path)
+    monkeypatch.setattr(X, "read_manifest", lambda name: sets if name == "hmmt" else [])
+    monkeypatch.setattr(X.time, "sleep", lambda s: None)
+    monkeypatch.setenv("OPENAI_API_KEY", "k")
+
+    def offline(f, url):
+        raise httpx.ConnectError("[Errno 8] nodename nor servname provided, or not known")
+
+    monkeypatch.setattr(X, "_load", offline)
+    a = SimpleNamespace(provider="openai", model="m", list_models=False, sources="hmmt", limit=None, delay=0)
+    X.run(a, client=httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(500))), fetcher=object())
+    out = capsys.readouterr().out
+    assert out.count("couldn't download") == 3 and "Check the internet connection" in out

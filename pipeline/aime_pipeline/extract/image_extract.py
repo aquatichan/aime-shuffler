@@ -274,7 +274,7 @@ def run(a, client: httpx.Client | None = None, fetcher: Fetcher | None = None) -
     out_dir = WORK / "extracted"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    done = failed = busy_in_a_row = 0
+    done = failed = busy_in_a_row = offline_in_a_row = 0
     for i, s in enumerate(sets, 1):
         path = out_dir / f"{s.key}.json"
         if path.exists():
@@ -282,11 +282,23 @@ def run(a, client: httpx.Client | None = None, fetcher: Fetcher | None = None) -
             if raw.exists() or not damaged(json.loads(path.read_text())):
                 continue  # already extracted on an earlier run
             print(f"[{i}/{len(sets)}] {s.key}: saved result has broken LaTeX from an older version, redoing", flush=True)
-        probs = _load(f, s.problems_url)
+        try:
+            probs = _load(f, s.problems_url)
+            sols = _load(f, s.solutions_url) if s.solutions_url and s.solutions_url != s.problems_url else None
+        except httpx.TransportError as e:  # no internet / DNS hiccup: skip, retried on the next run
+            failed += 1
+            offline_in_a_row += 1
+            print(f"[{i}/{len(sets)}] {s.key}: couldn't download the PDF ({e})", flush=True)
+            if offline_in_a_row >= 3:
+                print("\nStopping: three downloads in a row failed. Check the internet connection and run the "
+                      "same command again; finished rounds are kept.")
+                break
+            time.sleep(5)
+            continue
+        offline_in_a_row = 0
         if not probs:
             print(f"[{i}/{len(sets)}] {s.key}: problems PDF missing, skipped")
             continue
-        sols = _load(f, s.solutions_url) if s.solutions_url and s.solutions_url != s.problems_url else None
         try:
             messages = build_messages(s, render_pages(probs), render_pages(sols) if sols else [])
             text, used = None, None
@@ -296,7 +308,16 @@ def run(a, client: httpx.Client | None = None, fetcher: Fetcher | None = None) -
                     tries = 4 if m == models[-1] else 1
                     text, used = call(client, base, key, m, messages, a.provider, tries=tries), m
                     break
-                except ProviderBusy as e:
+                except httpx.TransportError as e:
+            failed += 1
+            offline_in_a_row += 1
+            print(f"[{i}/{len(sets)}] {s.key}: couldn't reach {a.provider} ({e})", flush=True)
+            if offline_in_a_row >= 3:
+                print("\nStopping: lost the connection three times in a row. Run the same command again later.")
+                break
+            time.sleep(5)
+            continue
+        except ProviderBusy as e:
                     if m != models[-1]:
                         print(f"    {m} is busy, switching to {models[models.index(m) + 1]}", flush=True)
                     last_busy = e
