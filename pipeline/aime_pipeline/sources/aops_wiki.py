@@ -176,11 +176,17 @@ CHOICE_RE = re.compile(
 
 def parse_choices(statement: str) -> dict[str, str]:
     """Pull '$\\textbf{(A) } 5 \\qquad \\textbf{(B) } 6 ...$' into {'A': '5', ...}."""
-    # Normalize "\textbf{(A) }" and "\textbf{(A)}\ " to one shape.
-    s = re.sub(r"\\(textbf|mathrm|text)\s*\{\s*\(([A-E])\)\s*\\?\s*\}", r"\\\1{(\2)}", statement)
+    # Normalize every label to "\textbf{(A)}" followed by the value. Some pages put the
+    # value inside the label's braces: "\text{(E) more than }4", "\mathrm{(A) \ 0 }".
+    s = re.sub(
+        r"\\(textbf|mathrm|text)\s*\{\s*\(([A-E])\)((?:[^{}]|\{[^{}]*\})*)\}",
+        lambda m: f"\\{m.group(1)}{{({m.group(2)})}} {m.group(3)} ",
+        statement,
+    )
     out: dict[str, str] = {}
     for letter, val in CHOICE_RE.findall(s):
-        v = re.sub(r"\\q?quad|\\ |~|\$", " ", val)
+        v = re.sub(r"\\(?:text|mathrm|textbf)\s*\{([^{}]*)\}", r"\1", val)
+        v = re.sub(r"\\q?quad|\\ |~|\$", " ", v)
         v = re.sub(r"\s+", " ", v).strip()
         if v and letter not in out:
             out[letter] = v

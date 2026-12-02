@@ -1,0 +1,68 @@
+from aime_pipeline.model import Item
+from aime_pipeline.sources import hf_seed as H
+from aime_pipeline.sources.aops_wiki import parse_choices
+
+
+def seed_items():
+    return {
+        "aime-1984-04": Item(id="aime-1984-04", source="hf", contest="AIME", year=1984, number=4,
+                             statement="Let $S$ be a list of positive integers, not necessarily distinct, in which the number 68 appears.",
+                             answer="649"),
+        "aime-1984-05": Item(id="aime-1984-05", source="hf", contest="AIME", year=1984, number=5,
+                             statement="Determine the value of $ab$ if $\\log_8a+\\log_4b^2=5$ and $\\log_8b+\\log_4a^2=7$.",
+                             answer="512"),
+    }
+
+
+def row(q, sol, year="1984", typ="AIME", prob="Problem 4"):
+    return {"Year": year, "Type": typ, "Problem": prob, "Question": q, "Solution": sol}
+
+
+def test_solution_attached_by_text_not_label():
+    items = seed_items()
+    # Labeled problem 4, but the text is problem 5 and the boxed answer is problem 5's.
+    rep = H.attach_prompt48(items, [row(items["aime-1984-05"].statement, "So $ab=\\boxed{512}$.")])
+    assert rep.attached == 1
+    assert items["aime-1984-05"].solutions and not items["aime-1984-04"].solutions
+
+
+def test_solution_with_wrong_answer_is_dropped():
+    items = seed_items()
+    rep = H.attach_prompt48(items, [row(items["aime-1984-04"].statement, "Thus $\\boxed{144}$.")])
+    assert rep.wrong_answer == 1 and not items["aime-1984-04"].solutions
+
+
+def test_gap_rows_are_added_but_flagged():
+    items = seed_items()
+    rep = H.attach_prompt48(items, [row("A frog jumps around a completely different hexagon with seven lily pads.",
+                                        "The answer is $\\boxed{37}$.", prob="Problem 9")])
+    assert rep.gap_ids == ["aime-1984-09"]
+    gap = items["aime-1984-09"]
+    assert gap.answer == "037" and "unverified_answer" in gap.flags and "needs_review" in gap.flags
+
+
+def test_boxed_answer_handles_nesting_and_choices():
+    assert H.boxed_answer("x = \\boxed{\\textbf{(B)}\\ 25}") == "25"
+    assert H.boxed_answer("first \\boxed{3}, final \\boxed{060}") == "060"
+    assert H.boxed_answer("no box") is None
+
+
+def test_alternative_answers():
+    assert H.clean_answer("080 or 081 (both were accepted)") == "080 or 081"
+    assert H.answer_format("080 or 081") == "integer_0_999"
+    assert H.clean_answer("515") == "515"
+
+
+def test_edev_choice_formats():
+    plain = "\\textbf{(A)}\\ 23 \\qquad \\textbf{(B)}\\ 55 \\qquad \\textbf{(C)}\\ 99 \\qquad \\textbf{(D)}\\ 111 \\qquad \\textbf{(E)}\\ 671"
+    assert parse_choices(plain)["D"] == "111"
+    inside = "$\\text{(A) }1\n\\qquad\n\\text{(B) }2\n\\qquad\n\\text{(C) }3\n\\qquad\n\\text{(D) }4\n\\qquad\n\\text{(E) more than }4$"
+    assert parse_choices(inside)["E"] == "more than 4"
+    mathrm = "$\\mathrm{(A) \\ 0 } \\qquad \\mathrm{(B) \\ 1 } \\qquad \\mathrm{(C) \\ 2 } \\qquad \\mathrm{(D) \\ 3 } \\qquad \\mathrm{(E) \\ \\mathrm{infinitely \\ many} }$"
+    assert parse_choices(mathrm) == {"A": "0", "B": "1", "C": "2", "D": "3", "E": "infinitely many"}
+
+
+def test_aops_links():
+    assert H.aops_url("AIME", 2019, "I", 7).endswith("/2019_AIME_I_Problems/Problem_7")
+    assert H.aops_url("AMC 12", 2001, None, 25).endswith("/2001_AMC_12_Problems/Problem_25")
+    assert H.aops_url("AMC 12", 2022, "A", 23).endswith("/2022_AMC_12A_Problems/Problem_23")

@@ -135,6 +135,12 @@ struct SolutionsSection: View {
     let solutions: [ProblemSolution]
     @Bindable var practice: PracticeModel
 
+    private var aopsURL: URL? {
+        guard ["AIME", "AMC 12", "AHSME"].contains(problem.contest),
+              let s = problem.sourceURL, s.contains("artofproblemsolving.com") else { return nil }
+        return URL(string: s)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
@@ -150,7 +156,7 @@ struct SolutionsSection: View {
                     MathWebView(content: .doc("**Answer:** \(shown)"))
                 }
                 if solutions.isEmpty {
-                    Text("No written solutions in the bank for this problem yet.").foregroundStyle(.secondary)
+                    Text("No written solution in the bank for this problem yet.").foregroundStyle(.secondary)
                 }
                 ForEach(solutions) { s in
                     DisclosureGroup {
@@ -162,6 +168,12 @@ struct SolutionsSection: View {
                         }
                     } label: {
                         Text("Solution \(s.idx + 1)\(s.author.map { " · \($0)" } ?? "")")
+                    }
+                }
+                if let aops = aopsURL {
+                    // Opens in the browser: the full AoPS page has every solution and the figures.
+                    Link(destination: aops) {
+                        Label("More solutions on AoPS", systemImage: "arrow.up.right.square")
                     }
                 }
                 if let attr = problem.attribution {

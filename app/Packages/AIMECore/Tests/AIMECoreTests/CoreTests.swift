@@ -31,6 +31,14 @@ func runAnthropic(_ name: String) throws -> (events: [LLMEvent], turn: LLMTurn) 
         #expect(AnswerChecker.check(" ", against: aime) == .incorrect)
     }
 
+    @Test func alternativeAnswers() {
+        let p = Problem(id: "aime-2022-II-08", source: "hf", contest: "AIME", year: 2022, season: "II", number: 8,
+                        statement: "", answer: "080 or 081", answerFormat: .integer0to999)
+        #expect(AnswerChecker.check("80", against: p) == .correct)
+        #expect(AnswerChecker.check("081", against: p) == .correct)
+        #expect(AnswerChecker.check("82", against: p) == .incorrect)
+    }
+
     @Test func latexEquivalents() {
         #expect(AnswerChecker.compare("\\frac{3}{6}", "1/2") == .correct)
         #expect(AnswerChecker.compare("\\dfrac{1}{2}", "0.5") == .correct)

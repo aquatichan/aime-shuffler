@@ -16,7 +16,7 @@ struct MockSetupView: View {
     @State private var error: String?
 
     private let sourceNames: [(String, String)] = [
-        ("aops", "AoPS (AIME / AMC)"), ("hf", "AIME seed"), ("hmmt", "HMMT"), ("pumac", "PUMaC"),
+        ("hf", "AIME & AMC 12"), ("hmmt", "HMMT"), ("pumac", "PUMaC"),
         ("smt", "SMT"), ("bmt", "BMT"), ("cmimc", "CMIMC"), ("mpfg", "Math Prize for Girls"), ("arml", "ARML"),
     ]
 

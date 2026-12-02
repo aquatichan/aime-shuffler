@@ -23,7 +23,10 @@ public enum AnswerChecker {
             guard let value = problem.choices[official.uppercased()] else { return .undetermined }
             return compare(g, value)
         }
-        return compare(g, official)
+        // Some official answers accept alternatives: "080 or 081".
+        let verdicts = official.components(separatedBy: " or ").map { compare(g, $0) }
+        if verdicts.contains(.correct) { return .correct }
+        return verdicts.allSatisfy { $0 == .incorrect } ? .incorrect : .undetermined
     }
 
     /// Compare two answers written as plain text or LaTeX.

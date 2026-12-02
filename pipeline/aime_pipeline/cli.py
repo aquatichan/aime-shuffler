@@ -17,11 +17,18 @@ DIST = ROOT / "dist"
 def cmd_seed(a):
     from .sources import hf_seed
 
-    items = hf_seed.collect(Fetcher(min_interval=0.2))
-    n = write_jsonl(WORK / "hf.jsonl", items)
-    modern = sum(1 for i in items if i.year >= 2000)
-    print(f"wrote {n} AIME problems to work/hf.jsonl "
-          f"({n - modern} from 1983-1999, {modern} from 2000 on)")
+    r = hf_seed.collect(Fetcher(min_interval=0.2))
+    n = write_jsonl(WORK / "hf.jsonl", r.aime)
+    m = write_jsonl(WORK / "amc12.jsonl", r.amc)
+    s = r.solutions
+    modern = sum(1 for i in r.aime if i.year >= 2000)
+    with_sol = sum(1 for i in r.aime if i.solutions)
+    print(f"AIME: {n} problems -> work/hf.jsonl ({n - modern} from 1983-1999, {modern} from 2000 on)")
+    print(f"  solutions attached: {with_sol} (verified against the official answer)")
+    print(f"  skipped solutions: {s.wrong_answer} belonged to another problem, {s.no_boxed} had no final answer")
+    print(f"  gaps filled: {s.gap_filled} (answers unverified, hidden until reviewed)")
+    flagged = sum(1 for i in r.amc if "needs_review" in i.flags)
+    print(f"AMC 12 #21-25: {m} problems -> work/amc12.jsonl ({flagged} refer to a missing figure)")
 
 
 def cmd_aops(a):

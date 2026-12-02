@@ -13,8 +13,11 @@ The problem bank is built on your own machine and is for personal study. The pro
 
 | Part | State |
 |---|---|
-| AIME seed (Hugging Face, 1983–2026) | Done: 993 problems with answers, no solutions yet |
-| AoPS Wiki crawler (AIME, AMC 12 #21–25, AHSME #26–30, all solutions) | Written and unit-tested on synthetic pages; must run from a home connection (AoPS blocks cloud IPs) |
+| AIME 1983–2026 (Hugging Face datasets) | 1,052 problems; 691 with an AoPS solution checked against the official answer; 59 gap-fillers with unverified answers, hidden by default; 13 problems still missing |
+| AMC 12 #21–25, 2000–2025 (Hugging Face) | 239 problems with answer choices; no solutions |
+| AoPS Wiki | Not crawled: AoPS shows scripts a Cloudflare bot check. Every AIME/AMC problem links to its AoPS page instead ("More solutions on AoPS") |
+| AHSME #26–30, 2021 Fall AMC 12 | Not covered yet |
+| Asymptote figures (60 problems) | Source kept; rendering to images not built yet |
 | Tournament discovery: HMMT, PUMaC, SMT, BMT, CMIMC, Math Prize for Girls | Done: 503 PDF sets listed in `pipeline/manifests/` |
 | ARML | Manual: its site blocks scripts. Download PDFs to `pipeline/local_pdfs/arml/` and list them in `manifests/arml.json` |
 | PDF → problems with Claude (Batch API) | Written, not yet run (needs an Anthropic API key) |
@@ -30,9 +33,7 @@ The problem bank is built on your own machine and is for personal study. The pro
 ```bash
 cd pipeline
 uv sync
-uv run aime-pipeline seed                 # Hugging Face AIME seed -> work/hf.jsonl
-uv run aime-pipeline aops --limit 20      # on your Mac: spot-check the parser on 20 pages first
-uv run aime-pipeline aops                 # full crawl, ~1 request/second, about an hour
+uv run aime-pipeline seed                 # AIME + verified solutions -> work/hf.jsonl, AMC 12 #21-25 -> work/amc12.jsonl
 uv run aime-pipeline discover             # tournament PDFs -> manifests/*.json (already committed)
 export ANTHROPIC_API_KEY=...
 uv run aime-pipeline extract --dry-run    # token count + cost estimate, spends nothing
@@ -41,6 +42,8 @@ uv run aime-pipeline extract --collect <batch_id>
 uv run aime-pipeline build                # merges work/*.jsonl -> dist/problems.sqlite + dist/assets/
 uv run pytest
 ```
+
+Where the problems come from: `gneubig/aime-1983-2024` and MathArena (AIME statements and answers), `Prompt48/AIME_Problem_Set_1983-2024` (AoPS solutions; its rows are partly misaligned, so a solution is matched by statement text and kept only when its final answer equals the official one) and `edev2000/amc12-full` (AMC 12). The AoPS Wiki itself serves scripts a bot check, so `aime-pipeline aops` stops right away; it stays in the code in case that changes.
 
 `dist/report-*.txt` lists every problem that needs a look: AIME contests with missing problems, answer mismatches between sources, problems without answers.
 

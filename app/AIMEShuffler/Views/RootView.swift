@@ -126,7 +126,7 @@ struct FilterSidebar: View {
     @Query(sort: \Attempt.date, order: .reverse) private var attempts: [Attempt]
 
     private let sources: [(String, String)] = [
-        ("aops", "AIME / AMC (AoPS)"), ("hf", "AIME (seed)"), ("hmmt", "HMMT"), ("pumac", "PUMaC"),
+        ("hf", "AIME & AMC 12"), ("hmmt", "HMMT"), ("pumac", "PUMaC"),
         ("smt", "SMT"), ("bmt", "BMT"), ("cmimc", "CMIMC"), ("mpfg", "Math Prize for Girls"), ("arml", "ARML"),
     ]
 
@@ -148,6 +148,7 @@ struct FilterSidebar: View {
                 Toggle("Unseen only", isOn: $settings.unseenOnly)
                 Toggle("Integer / multiple-choice answers only", isOn: $settings.filter.aimeFormatOnly)
                 Toggle("Favor weak topics and reviews", isOn: $settings.weighted)
+                Toggle("Include unverified problems", isOn: $settings.filter.includeNeedsReview)
             }
             Section {
                 Button { app.openToday() } label: { Label("Problem of the day", systemImage: "calendar") }
