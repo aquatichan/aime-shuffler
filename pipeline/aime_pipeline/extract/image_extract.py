@@ -133,11 +133,13 @@ def call(client: httpx.Client, base: str, key: str | None, model: str, messages:
     if provider == "openrouter":
         headers["X-Title"] = "AIME Shuffler pipeline"
     body = {"model": model, "messages": messages, "response_format": {"type": "json_object"}, "max_tokens": 32000}
-    for attempt in range(6):
+    last = None
+    for attempt in range(4):
         r = client.post(f"{base}/chat/completions", json=body, headers=headers)
         if r.status_code == 429 or r.status_code >= 500:  # rate limit or server busy: back off and retry
-            wait = float(r.headers.get("retry-after") or 0) or min(60, 5 * 2**attempt)
-            print(f"    {r.status_code}, waiting {wait:.0f}s", flush=True)
+            last = r
+            wait = float(r.headers.get("retry-after") or 0) or min(30, 5 * 2**attempt)
+            print(f"    {r.status_code} ({reason(r)}), retrying in {wait:.0f}s", flush=True)
             time.sleep(wait)
             continue
         if r.status_code == 400 and "response_format" in r.text and "response_format" in body:
@@ -147,7 +149,23 @@ def call(client: httpx.Client, base: str, key: str | None, model: str, messages:
             raise RuntimeError(f"{provider} answered {r.status_code}: {r.text[:300]}")
         msg = r.json()["choices"][0]["message"]
         return msg.get("content") or ""
-    raise RuntimeError(f"{provider} kept rate-limiting; try again later or raise --delay")
+    raise ProviderBusy(last.status_code if last is not None else 0, reason(last) if last is not None else "")
+
+
+class ProviderBusy(RuntimeError):
+    def __init__(self, status: int, why: str):
+        super().__init__(f"{status}: {why}")
+        self.status, self.why = status, why
+
+
+def reason(r: httpx.Response) -> str:
+    """The provider's own error message (Gemini: "The model is overloaded...")."""
+    try:
+        j = r.json()
+        j = j[0] if isinstance(j, list) and j else j
+        return str((j.get("error") or {}).get("message") or j)[:200]
+    except Exception:
+        return r.text[:200]
 
 
 def list_models(provider: str) -> None:
@@ -175,7 +193,7 @@ def run(a, client: httpx.Client | None = None, fetcher: Fetcher | None = None) -
     out_dir = WORK / "extracted"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    done = failed = 0
+    done = failed = busy_in_a_row = 0
     for i, s in enumerate(sets, 1):
         path = out_dir / f"{s.key}.json"
         if path.exists():
@@ -189,10 +207,21 @@ def run(a, client: httpx.Client | None = None, fetcher: Fetcher | None = None) -
             messages = build_messages(s, render_pages(probs), render_pages(sols) if sols else [])
             text = call(client, base, key, a.model, messages, a.provider)
             data = parse_json(text)
+        except ProviderBusy as e:
+            failed += 1
+            busy_in_a_row += 1
+            print(f"[{i}/{len(sets)}] {s.key}: FAILED, {a.provider} busy ({e})", flush=True)
+            if busy_in_a_row >= 3:
+                print(f"\nStopping: {a.provider} answered {e.status} three rounds in a row. "
+                      f"That model is overloaded or unavailable right now. Try another model "
+                      f"(--list-models) or run again later; finished rounds are kept.")
+                break
+            continue
         except Exception as e:  # keep going; the set is retried on the next run
             failed += 1
             print(f"[{i}/{len(sets)}] {s.key}: FAILED {e}", flush=True)
             continue
+        busy_in_a_row = 0
         data["_provider"] = f"{a.provider}:{a.model}"
         path.write_text(json.dumps(data, ensure_ascii=False, indent=1))
         done += 1

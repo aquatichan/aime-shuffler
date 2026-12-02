@@ -62,3 +62,24 @@ def test_run_end_to_end_with_mock_server(tmp_path, monkeypatch):
     # A second run reuses the saved result instead of calling the model again.
     X.run(a, client=client, fetcher=object())
     assert len(calls) == 1
+
+
+def test_stops_after_three_busy_rounds(tmp_path, monkeypatch, capsys):
+    pdf = tiny_pdf(1)
+    sets = [PdfSet("mpfg", "Math Prize for Girls", y, None, "main", f"https://example.org/{y}.pdf") for y in range(2010, 2016)]
+    monkeypatch.setattr(X, "WORK", tmp_path)
+    monkeypatch.setattr(X, "read_manifest", lambda name: sets if name == "mpfg" else [])
+    monkeypatch.setattr(X, "_load", lambda f, url: pdf if url else None)
+    monkeypatch.setattr(X.time, "sleep", lambda s: None)
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    calls = []
+
+    def handler(req):
+        calls.append(1)
+        return httpx.Response(503, json=[{"error": {"code": 503, "message": "The model is overloaded. Please try again later."}}])
+
+    a = SimpleNamespace(provider="gemini", model="m", list_models=False, sources="mpfg", limit=None, delay=0)
+    X.run(a, client=httpx.Client(transport=httpx.MockTransport(handler)), fetcher=object())
+    out = capsys.readouterr().out
+    assert "The model is overloaded" in out and "Stopping" in out
+    assert len(calls) == 3 * 4  # three rounds x four tries, then it stops instead of trying all six
