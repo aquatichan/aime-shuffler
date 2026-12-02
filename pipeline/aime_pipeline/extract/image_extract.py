@@ -206,6 +206,17 @@ def list_models(provider: str) -> None:
         print(m)
 
 
+def damaged(saved: dict) -> bool:
+    """True when a result saved by an older parser turned LaTeX into control characters
+    (\\frac -> form feed, \\binom -> backspace, \\times/\\theta/\\text -> tab)."""
+    for p in saved.get("problems", []):
+        for field in ("statement", "answer", "solution"):
+            v = str(p.get(field) or "")
+            if "\x0c" in v or "\x08" in v or re.search(r"\t(?:imes|heta|au|ext|o\b|an|riangle|frac)", v):
+                return True
+    return False
+
+
 def run(a, client: httpx.Client | None = None, fetcher: Fetcher | None = None) -> None:
     if a.list_models:
         list_models(a.provider)
@@ -228,7 +239,10 @@ def run(a, client: httpx.Client | None = None, fetcher: Fetcher | None = None) -
     for i, s in enumerate(sets, 1):
         path = out_dir / f"{s.key}.json"
         if path.exists():
-            continue  # already extracted on an earlier run
+            raw = path.with_suffix(".raw.txt")
+            if raw.exists() or not damaged(json.loads(path.read_text())):
+                continue  # already extracted on an earlier run
+            print(f"[{i}/{len(sets)}] {s.key}: saved result has broken LaTeX from an older version, redoing", flush=True)
         probs = _load(f, s.problems_url)
         if not probs:
             print(f"[{i}/{len(sets)}] {s.key}: problems PDF missing, skipped")

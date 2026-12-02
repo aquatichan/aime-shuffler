@@ -121,3 +121,9 @@ def test_latex_backslashes_survive_json():
     assert p["answer"] == "\\dfrac{3}{7}"
     assert "\\frac{1}{3}" in p["solution"] and "é" in p["solution"]
     assert "\x0c" not in p["statement"] and "\x08" not in p["statement"]
+
+
+def test_damaged_detection():
+    assert X.damaged({"problems": [{"statement": "Find \x0crac{1}{2}"}]})
+    assert X.damaged({"problems": [{"statement": "a\times b"}]})
+    assert not X.damaged({"problems": [{"statement": "Find \\frac{1}{2}.\nThen go."}]})
