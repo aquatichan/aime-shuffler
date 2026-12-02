@@ -9,6 +9,7 @@ dependencies = [
     "pypdfium2>=4.30",
     "beautifulsoup4>=4.12",
     "anthropic>=0.40",
+    "pillow>=10",
 ]
 
 [dependency-groups]

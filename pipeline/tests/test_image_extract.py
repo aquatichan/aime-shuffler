@@ -1,0 +1,64 @@
+import io
+import json
+from types import SimpleNamespace
+
+import httpx
+import pypdfium2 as pdfium
+
+from aime_pipeline.extract import image_extract as X
+from aime_pipeline.sources.tournaments import PdfSet
+
+
+def tiny_pdf(pages=2) -> bytes:
+    doc = pdfium.PdfDocument.new()
+    for _ in range(pages):
+        doc.new_page(200, 260)
+    buf = io.BytesIO()
+    doc.save(buf)
+    return buf.getvalue()
+
+
+def test_parse_json_tolerates_fences_and_fills_defaults():
+    reply = 'Here you go:\n```json\n{"problems":[{"number":"3","statement":"Find $x$.","answer":7}],"notes":""}\n```'
+    data = X.parse_json(reply)
+    p = data["problems"][0]
+    assert p["number"] == 3 and p["answer"] == "7" and p["is_proof"] is False and p["figure_bbox"] is None
+
+
+def test_render_and_messages():
+    pages = X.render_pages(tiny_pdf(2))
+    assert len(pages) == 2
+    s = PdfSet("mpfg", "Math Prize for Girls", 2019, None, "main", "u")
+    msgs = X.build_messages(s, pages, pages * 20)  # more solution pages than fit
+    images = [c for c in msgs[1]["content"] if c["type"] == "image_url"]
+    assert len(images) == X.MAX_PAGES
+    assert "JSON Schema" in msgs[0]["content"]
+
+
+def test_run_end_to_end_with_mock_server(tmp_path, monkeypatch):
+    pdf = tiny_pdf(1)
+    s = PdfSet("mpfg", "Math Prize for Girls", 2019, None, "main", "https://example.org/p.pdf")
+    monkeypatch.setattr(X, "WORK", tmp_path)
+    monkeypatch.setattr(X, "read_manifest", lambda name: [s] if name == "mpfg" else [])
+    monkeypatch.setattr(X, "_load", lambda f, url: pdf if url else None)
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    import aime_pipeline.extract.pdf_extract as P
+    monkeypatch.setattr(P, "WORK", tmp_path)
+
+    calls = []
+
+    def handler(req: httpx.Request):
+        calls.append(json.loads(req.content))
+        reply = {"problems": [{"number": 9, "statement": "Compute $1+1$.", "answer": "2", "solution": "It is $2$."}], "notes": ""}
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(reply)}}]})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    a = SimpleNamespace(provider="gemini", model="m", list_models=False, sources="mpfg", limit=None, delay=0)
+    X.run(a, client=client, fetcher=object())
+    assert calls[0]["model"] == "m" and calls[0]["response_format"] == {"type": "json_object"}
+    lines = (tmp_path / "mpfg.jsonl").read_text().splitlines()
+    item = json.loads(lines[0])
+    assert item["id"] == "mpfg-2019-main-09" and item["answer"] == "2" and "gemini:m" in item["attribution"]
+    # A second run reuses the saved result instead of calling the model again.
+    X.run(a, client=client, fetcher=object())
+    assert len(calls) == 1

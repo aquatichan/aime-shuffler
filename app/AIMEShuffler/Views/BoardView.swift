@@ -1,37 +1,77 @@
 import AIMECore
 import SwiftUI
 
-/// Pan/zoom whiteboard. Layers: problem figure, the AI's vector items, the student's ink.
-/// Ink is stored as strokes in board coordinates so it stays aligned at any zoom and
-/// syncs the same way on iPhone, iPad and Mac. (Apple Pencil works through the drag
-/// gesture; PencilKit pressure/tilt is a possible later upgrade.)
+/// Freeform-style whiteboard. Layers, bottom to top: the problem figure, the AI's markings,
+/// and the student's own strokes and shapes.
+///
+/// Tools: select (move a shape, resize it with the green dot), move the board, pen, shapes, eraser.
+/// "Draw and hold": pause at the end of a pen stroke and a rough circle, box, triangle or line
+/// snaps to a clean shape. The wand button snaps every stroke instead.
 struct BoardView: View {
     @Bindable var session: TutorSession
     let figureURL: URL?
 
+    @Environment(\.self) private var environment
     @State private var camera = Camera()
-    @State private var mode: Mode = .pan
-    @State private var ink: [Stroke] = []
-    @State private var current: Stroke?
-    @State private var penColor: Color = .primary
-    @GestureState private var dragDelta: CGSize = .zero
+    @State private var tool: Tool = .pen
+    @State private var shapeKind: UserShapeKind = .rectangle
+    @State private var layer = UserLayer()
+    @State private var current: InkStroke?
+    @State private var previewShape: UserShape?
+    @State private var selectedID: String?
+    @State private var drag: DragState?
+    @State private var penColor = "primary"
+    @State private var customColor = Color.purple
+    @State private var penWidth: Double = 2.5
+    @State private var autoSnap = false
+    @State private var holdTask: Task<Void, Never>?
+    @State private var snappedThisStroke = false
     @GestureState private var pinch: CGFloat = 1
 
-    enum Mode: String, CaseIterable { case pan = "Move", draw = "Pen", erase = "Eraser" }
+    enum Tool: String, CaseIterable, Identifiable {
+        case select, pan, pen, shape, eraser
+        var id: String { rawValue }
+        var symbol: String {
+            switch self {
+            case .select: "cursorarrow"
+            case .pan: "hand.raised"
+            case .pen: "pencil.tip"
+            case .shape: "square.on.circle"
+            case .eraser: "eraser"
+            }
+        }
+        var label: String {
+            switch self {
+            case .select: "Select"
+            case .pan: "Move board"
+            case .pen: "Pen (draw and hold to snap a shape)"
+            case .shape: "Shapes"
+            case .eraser: "Eraser"
+            }
+        }
+    }
+
+    enum DragState {
+        case panning(start: CGPoint)
+        case moving(original: UserShape, start: BPoint)
+        case resizing(original: UserShape)
+        case creating(start: BPoint)
+        case drawing
+        case erasing
+    }
 
     struct Camera: Equatable {
         var center = CGPoint(x: 300, y: 200)  // board point at view center
         var zoom: CGFloat = 1
     }
 
-    struct Stroke: Codable, Equatable {
-        var points: [CGPoint]
-        var colorName: String
-    }
+    static let presets: [String] = ["primary", "#FF3B30", "#007AFF", "#34C759", "#FF9500", "#AF52DE"]
+    static let widths: [Double] = [1.5, 2.5, 4, 7]
 
     var body: some View {
         VStack(spacing: 0) {
             toolbar
+            Divider()
             GeometryReader { geo in
                 let cam = effectiveCamera
                 ZStack {
@@ -44,46 +84,91 @@ struct BoardView: View {
                     }
                     Canvas { ctx, size in
                         for item in session.board.items { draw(item, in: &ctx, cam: cam, size: size) }
-                        for s in ink + (current.map { [$0] } ?? []) { drawStroke(s, in: &ctx, cam: cam, size: size) }
+                        for s in layer.strokes { drawInk(s, in: &ctx, cam: cam, size: size) }
+                        if let s = current { drawInk(s, in: &ctx, cam: cam, size: size) }
+                        for sh in layer.shapes { drawShape(sh, in: &ctx, cam: cam, size: size) }
+                        if let sh = previewShape { drawShape(sh, in: &ctx, cam: cam, size: size) }
+                        if let sel = selectedShape { drawSelection(sel, in: &ctx, cam: cam, size: size) }
                     }
                 }
                 .clipped()
-                .gesture(mode == .pan ? AnyGesture(panGesture.simultaneously(with: zoomGesture).map { _ in () })
-                                      : AnyGesture(drawGesture(size: geo.size).map { _ in () }))
+                .gesture(mainGesture(size: geo.size))
+                .simultaneousGesture(zoomGesture)
                 .onAppear { fit(geo.size) }
                 .onChange(of: session.board.focused) { _, name in focus(name, size: geo.size) }
             }
             if !session.board.frames.isEmpty { frameStrip }
         }
-        .onAppear(perform: loadInk)
+        .onAppear { layer = UserLayer.decode(session.inkData) }
+        #if os(macOS)
+        .onDeleteCommand { deleteSelected() }
+        #endif
     }
 
     // MARK: toolbar
 
     private var toolbar: some View {
-        HStack {
-            Picker("", selection: $mode) {
-                ForEach(Mode.allCases, id: \.self) { Text($0.rawValue) }
-            }
-            .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 240)
-            if mode == .draw {
-                ForEach([Color.primary, .red, .blue, .green], id: \.self) { c in
-                    Circle().fill(c).frame(width: 18, height: 18)
-                        .overlay(Circle().stroke(.secondary, lineWidth: penColor == c ? 2 : 0).padding(-3))
-                        .onTapGesture { penColor = c }
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
+                Picker("Tool", selection: $tool) {
+                    ForEach(Tool.allCases) { t in
+                        Image(systemName: t.symbol).accessibilityLabel(t.label).tag(t)
+                    }
                 }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+                .onChange(of: tool) { _, t in if t != .select { selectedID = nil } }
+
+                if tool == .shape {
+                    Menu {
+                        ForEach(UserShapeKind.allCases, id: \.self) { k in
+                            Button { shapeKind = k } label: { Label(k.label, systemImage: k.symbol) }
+                        }
+                    } label: { Image(systemName: shapeKind.symbol) }
+                        .menuStyle(.borderlessButton).fixedSize()
+                        .help("Shape to drag out")
+                }
+
+                Divider().frame(height: 20)
+                ForEach(Self.presets, id: \.self) { hex in
+                    Circle().fill(uiColor(hex)).frame(width: 18, height: 18)
+                        .overlay(Circle().stroke(Color.secondary, lineWidth: activeColor == hex ? 2 : 0).padding(-3))
+                        .onTapGesture { applyColor(hex) }
+                }
+                // System color wheel for any other color.
+                ColorPicker("Custom color", selection: $customColor, supportsOpacity: false)
+                    .labelsHidden()
+                    .onChange(of: customColor) { _, c in applyColor(hexString(c)) }
+                Menu {
+                    ForEach(Self.widths, id: \.self) { w in
+                        Button { applyWidth(w) } label: {
+                            Text(String(format: "%.1f pt", w) + (w == penWidth ? "  ✓" : ""))
+                        }
+                    }
+                } label: { Image(systemName: "lineweight") }
+                    .menuStyle(.borderlessButton).fixedSize()
+                    .help("Line width")
+                Toggle(isOn: $autoSnap) { Image(systemName: "wand.and.stars") }
+                    .toggleStyle(.button)
+                    .help("Snap every pen stroke to a shape. Without this, draw and hold to snap one.")
+
+                Divider().frame(height: 20)
+                if selectedShape != nil {
+                    Button { toggleFill() } label: { Image(systemName: "paintbrush.fill") }.help("Fill on/off")
+                    Button(role: .destructive) { deleteSelected() } label: { Image(systemName: "trash") }.help("Delete shape")
+                }
+                Button { withAnimation { camera.zoom = min(camera.zoom * 1.25, 10) } } label: { Image(systemName: "plus.magnifyingglass") }
+                Button { withAnimation { camera.zoom = max(camera.zoom / 1.25, 0.1) } } label: { Image(systemName: "minus.magnifyingglass") }
+                Menu {
+                    Button("Clear my drawing") { layer = UserLayer(); selectedID = nil; save() }
+                    Button("Clear AI drawings") { _ = session.board.clear() }
+                } label: { Image(systemName: "ellipsis.circle") }
+                    .menuStyle(.borderlessButton).fixedSize()
             }
-            Spacer()
-            Button { withAnimation { camera.zoom *= 1.25 } } label: { Image(systemName: "plus.magnifyingglass") }
-            Button { withAnimation { camera.zoom /= 1.25 } } label: { Image(systemName: "minus.magnifyingglass") }
-            Menu {
-                Button("Clear my ink") { ink = []; saveInk() }
-                Button("Clear AI drawings") { _ = session.board.clear() }
-            } label: { Image(systemName: "trash") }
-                .menuStyle(.borderlessButton).fixedSize()
+            .buttonStyle(.borderless)
+            .padding(.horizontal, 10).padding(.vertical, 6)
         }
-        .buttonStyle(.borderless)
-        .padding(8)
     }
 
     private var frameStrip: some View {
@@ -99,13 +184,43 @@ struct BoardView: View {
         }
     }
 
+    // MARK: state helpers
+
+    private var selectedShape: UserShape? { layer.shapes.first { $0.id == selectedID } }
+    private var activeColor: String { selectedShape?.color ?? penColor }
+
+    private func replace(_ s: UserShape) {
+        if let i = layer.shapes.firstIndex(where: { $0.id == s.id }) { layer.shapes[i] = s }
+    }
+
+    private func applyColor(_ hex: String) {
+        penColor = hex
+        if var s = selectedShape { s.color = hex; replace(s); save() }
+    }
+
+    private func applyWidth(_ w: Double) {
+        penWidth = w
+        if var s = selectedShape { s.width = w; replace(s); save() }
+    }
+
+    private func toggleFill() {
+        if var s = selectedShape { s.filled.toggle(); replace(s); save() }
+    }
+
+    private func deleteSelected() {
+        guard let id = selectedID else { return }
+        layer.shapes.removeAll { $0.id == id }
+        selectedID = nil
+        save()
+    }
+
+    private func save() { session.inkData = layer.encoded() }
+
     // MARK: camera
 
     private var effectiveCamera: Camera {
         var c = camera
         c.zoom *= pinch
-        c.center.x -= dragDelta.width / c.zoom
-        c.center.y -= dragDelta.height / c.zoom
         return c
     }
 
@@ -119,9 +234,9 @@ struct BoardView: View {
         return CGRect(x: o.x, y: o.y, width: r.width * cam.zoom, height: r.height * cam.zoom)
     }
 
-    private func toBoard(_ p: CGPoint, _ cam: Camera, _ size: CGSize) -> CGPoint {
-        CGPoint(x: (p.x - size.width / 2) / cam.zoom + cam.center.x,
-                y: (p.y - size.height / 2) / cam.zoom + cam.center.y)
+    private func toBoard(_ p: CGPoint, _ size: CGSize) -> BPoint {
+        BPoint((p.x - size.width / 2) / camera.zoom + camera.center.x,
+               (p.y - size.height / 2) / camera.zoom + camera.center.y)
     }
 
     private func fit(_ size: CGSize) {
@@ -140,41 +255,179 @@ struct BoardView: View {
 
     // MARK: gestures
 
-    private var panGesture: some Gesture {
-        DragGesture(minimumDistance: 2)
-            .updating($dragDelta) { v, s, _ in s = v.translation }
-            .onEnded { v in
-                camera.center.x -= v.translation.width / camera.zoom
-                camera.center.y -= v.translation.height / camera.zoom
-            }
-    }
-
     private var zoomGesture: some Gesture {
         MagnifyGesture()
             .updating($pinch) { v, s, _ in s = v.magnification }
             .onEnded { v in camera.zoom = min(max(camera.zoom * v.magnification, 0.1), 10) }
     }
 
-    private func drawGesture(size: CGSize) -> some Gesture {
+    private func mainGesture(size: CGSize) -> some Gesture {
         DragGesture(minimumDistance: 0)
-            .onChanged { v in
-                let p = toBoard(v.location, camera, size)
-                if mode == .erase {
-                    let r = 12 / camera.zoom
-                    ink.removeAll { s in s.points.contains { hypot($0.x - p.x, $0.y - p.y) < r } }
-                } else {
-                    if current == nil { current = Stroke(points: [], colorName: colorName(penColor)) }
-                    current?.points.append(p)
-                }
-            }
-            .onEnded { _ in
-                if let c = current, c.points.count > 1 { ink.append(c) }
-                current = nil
-                saveInk()
-            }
+            .onChanged { v in changed(v, size: size) }
+            .onEnded { _ in ended() }
     }
 
-    // MARK: drawing
+    private func isOnHandle(_ screen: CGPoint, _ s: UserShape, _ size: CGSize) -> Bool {
+        let b = s.bounds
+        let h = toScreen(BPoint(b.x + b.width, b.y + b.height), camera, size)
+        return hypot(screen.x - h.x, screen.y - h.y) < 16
+    }
+
+    private func begin(at start: CGPoint, size: CGSize) {
+        let p = toBoard(start, size)
+        switch tool {
+        case .pan:
+            drag = .panning(start: camera.center)
+        case .select:
+            if let sel = selectedShape, isOnHandle(start, sel, size) {
+                drag = .resizing(original: sel)
+            } else if let hit = layer.shape(at: p, tolerance: 8 / camera.zoom) {
+                selectedID = hit.id
+                drag = .moving(original: hit, start: p)
+            } else {
+                selectedID = nil
+                drag = .panning(start: camera.center)
+            }
+        case .pen:
+            current = InkStroke(points: [p], color: penColor, width: penWidth)
+            snappedThisStroke = false
+            drag = .drawing
+        case .shape:
+            drag = .creating(start: p)
+        case .eraser:
+            drag = .erasing
+            layer.erase(at: p, radius: 10 / camera.zoom)
+        }
+    }
+
+    private func changed(_ v: DragGesture.Value, size: CGSize) {
+        if drag == nil { begin(at: v.startLocation, size: size) }
+        let p = toBoard(v.location, size)
+        switch drag {
+        case .panning(let start)?:
+            camera.center = CGPoint(x: start.x - v.translation.width / camera.zoom,
+                                    y: start.y - v.translation.height / camera.zoom)
+        case .moving(let original, let start)?:
+            replace(original.moved(dx: p.x - start.x, dy: p.y - start.y))
+        case .resizing(let original)?:
+            let b = original.bounds
+            let minSize = 4 / camera.zoom
+            replace(original.resized(to: BRect(x: b.x, y: b.y, width: max(p.x - b.x, minSize), height: max(p.y - b.y, minSize))))
+        case .creating(let a)?:
+            previewShape = UserShape.make(shapeKind, from: a, to: p, color: penColor, width: penWidth)
+        case .drawing?:
+            guard !snappedThisStroke else { return }
+            current?.points.append(p)
+            scheduleHoldSnap()
+        case .erasing?:
+            layer.erase(at: p, radius: 10 / camera.zoom)
+        case nil:
+            break
+        }
+    }
+
+    private func ended() {
+        holdTask?.cancel()
+        switch drag {
+        case .drawing?:
+            if let s = current, !snappedThisStroke, s.points.count > 1 {
+                if autoSnap, let r = ShapeRecognizer.recognize(s.points) {
+                    layer.shapes.append(UserShape.from(r, color: s.color, width: s.width))
+                } else {
+                    layer.strokes.append(s)
+                }
+            }
+            current = nil
+        case .creating?:
+            if let sh = previewShape, sh.bounds.width + sh.bounds.height > 6 / camera.zoom {
+                layer.shapes.append(sh)
+                selectedID = sh.id
+                tool = .select  // ready to move or resize it
+            }
+            previewShape = nil
+        default:
+            break
+        }
+        drag = nil
+        save()
+    }
+
+    /// "Draw and hold": if the pen stays still for a moment, snap the stroke to a clean shape.
+    private func scheduleHoldSnap() {
+        holdTask?.cancel()
+        let count = current?.points.count ?? 0
+        holdTask = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(550))
+            guard !Task.isCancelled, case .drawing? = drag, !snappedThisStroke,
+                  let s = current, s.points.count == count,
+                  let r = ShapeRecognizer.recognize(s.points) else { return }
+            let shape = UserShape.from(r, color: s.color, width: s.width)
+            layer.shapes.append(shape)
+            current = nil
+            snappedThisStroke = true
+            selectedID = shape.id
+            save()
+        }
+    }
+
+    // MARK: drawing the student's layer
+
+    private func uiColor(_ hex: String) -> Color { hex == "primary" ? .primary : (Color(hex: hex) ?? .primary) }
+
+    private func hexString(_ c: Color) -> String {
+        let r = c.resolve(in: environment)
+        func h(_ v: Float) -> String { String(format: "%02X", Int((max(0, min(1, v)) * 255).rounded())) }
+        return "#" + h(r.red) + h(r.green) + h(r.blue)
+    }
+
+    private func drawInk(_ s: InkStroke, in ctx: inout GraphicsContext, cam: Camera, size: CGSize) {
+        guard let first = s.points.first else { return }
+        var path = Path()
+        path.move(to: toScreen(first, cam, size))
+        for p in s.points.dropFirst() { path.addLine(to: toScreen(p, cam, size)) }
+        ctx.stroke(path, with: .color(uiColor(s.color)),
+                   style: StrokeStyle(lineWidth: max(s.width * cam.zoom, 1), lineCap: .round, lineJoin: .round))
+    }
+
+    private func drawShape(_ sh: UserShape, in ctx: inout GraphicsContext, cam: Camera, size: CGSize) {
+        let pts = sh.points.map { toScreen($0, cam, size) }
+        guard pts.count >= 2 else { return }
+        let col = uiColor(sh.color)
+        let style = StrokeStyle(lineWidth: max(sh.width * cam.zoom, 1), lineCap: .round, lineJoin: .round)
+        var path = Path()
+        switch sh.kind {
+        case .rectangle, .ellipse:
+            let r = CGRect(x: min(pts[0].x, pts[1].x), y: min(pts[0].y, pts[1].y),
+                           width: abs(pts[1].x - pts[0].x), height: abs(pts[1].y - pts[0].y))
+            path = sh.kind == .rectangle ? Path(r) : Path(ellipseIn: r)
+        case .line, .arrow:
+            path.move(to: pts[0]); path.addLine(to: pts[1])
+            if sh.kind == .arrow {
+                let a = atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x)
+                let len = max(10, sh.width * cam.zoom * 4)
+                for d in [-0.45, 0.45] {
+                    path.move(to: pts[1])
+                    path.addLine(to: CGPoint(x: pts[1].x - len * cos(a + d), y: pts[1].y - len * sin(a + d)))
+                }
+            }
+        case .triangle, .polygon:
+            path.addLines(pts); path.closeSubpath()
+        }
+        if sh.filled, sh.kind != .line, sh.kind != .arrow { ctx.fill(path, with: .color(col.opacity(0.2))) }
+        ctx.stroke(path, with: .color(col), style: style)
+    }
+
+    /// Dashed box plus the green resize dot at the bottom-right corner.
+    private func drawSelection(_ sh: UserShape, in ctx: inout GraphicsContext, cam: Camera, size: CGSize) {
+        let r = toScreen(sh.bounds, cam, size).insetBy(dx: -6, dy: -6)
+        ctx.stroke(Path(r), with: .color(.accentColor), style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
+        let c = CGPoint(x: r.maxX - 6, y: r.maxY - 6)
+        let dot = Path(ellipseIn: CGRect(x: c.x - 7, y: c.y - 7, width: 14, height: 14))
+        ctx.fill(dot, with: .color(.green))
+        ctx.stroke(dot, with: .color(.white), lineWidth: 2)
+    }
+
+    // MARK: drawing the AI's layer
 
     private func color(_ c: BoardColor) -> Color {
         switch c {
@@ -186,24 +439,6 @@ struct BoardView: View {
         case .gray: .gray
         case .black: .primary
         }
-    }
-
-    private func colorName(_ c: Color) -> String {
-        switch c {
-        case .red: "red"
-        case .blue: "blue"
-        case .green: "green"
-        default: "black"
-        }
-    }
-
-    private func drawStroke(_ s: Stroke, in ctx: inout GraphicsContext, cam: Camera, size: CGSize) {
-        guard let first = s.points.first else { return }
-        var path = Path()
-        path.move(to: toScreen(BPoint(first.x, first.y), cam, size))
-        for p in s.points.dropFirst() { path.addLine(to: toScreen(BPoint(p.x, p.y), cam, size)) }
-        ctx.stroke(path, with: .color(color(BoardColor(rawValue: s.colorName) ?? .black)),
-                   style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
     }
 
     private func draw(_ it: BoardItem, in ctx: inout GraphicsContext, cam: Camera, size: CGSize) {
@@ -292,18 +527,18 @@ struct BoardView: View {
         ctx.draw(Text(LatexLite.unicode(s)).font(.system(size: 15, weight: .semibold, design: .serif)).foregroundColor(col), at: p)
     }
 
-    // MARK: ink persistence
+}
 
-    private func loadInk() {
-        if let t = session.inkData, let s = try? JSONDecoder().decode([Stroke].self, from: t) { ink = s }
-    }
-
-    private func saveInk() {
-        session.inkData = try? JSONEncoder().encode(ink)
+extension Color {
+    /// "#RRGGBB" → Color.
+    init?(hex: String) {
+        var s = hex.trimmingCharacters(in: .whitespaces)
+        if s.hasPrefix("#") { s.removeFirst() }
+        guard s.count == 6, let v = UInt32(s, radix: 16) else { return nil }
+        self.init(red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
     }
 }
 
-/// Plain-text rendering of the short LaTeX used in board labels.
 enum LatexLite {
     static let symbols: [(String, String)] = [
         ("\\angle", "∠"), ("\\triangle", "△"), ("\\circ", "°"), ("\\cdot", "·"), ("\\times", "×"),

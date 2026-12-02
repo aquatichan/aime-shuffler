@@ -27,6 +27,8 @@ struct RootView: View {
                     } actions: {
                         Button("Import problems.sqlite…") { showImporter = true }
                     }
+                } else if app.screen == .problems {
+                    ProblemListView()
                 } else if let m = app.mock {
                     MockExamView(session: m).id(ObjectIdentifier(m.test))
                 } else if let p = app.practice {
@@ -49,6 +51,11 @@ struct RootView: View {
                 if app.mock == nil {
                     ToolbarItem(placement: .primaryAction) {
                         Button { app.shuffle() } label: { Label("Shuffle", systemImage: "shuffle") }
+                    }
+                    if app.screen == .problems, app.practice != nil {
+                        ToolbarItem(placement: .navigation) {
+                            Button { app.screen = .practice } label: { Label("Back to problem", systemImage: "chevron.backward") }
+                        }
                     }
                     if app.practice != nil {
                         ToolbarItem(placement: .primaryAction) {
@@ -164,6 +171,10 @@ struct FilterSidebar: View {
             }
             Section {
                 Button { app.openToday() } label: { Label("Problem of the day", systemImage: "calendar") }
+                Button { app.screen = app.screen == .problems ? .practice : .problems } label: {
+                    Label("All problems", systemImage: "list.bullet.rectangle")
+                }
+                .fontWeight(app.screen == .problems ? .semibold : .regular)
             }
             MockSidebarSection(showSetup: $showMockSetup)
             Section("Review") {

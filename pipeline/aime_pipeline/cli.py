@@ -79,6 +79,12 @@ def cmd_extract(a):
     pdf_extract.main(a)
 
 
+def cmd_extract_images(a):
+    from .extract import image_extract
+
+    image_extract.run(a)
+
+
 def cmd_build(a):
     from .build import bundle
 
@@ -113,6 +119,15 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--limit", type=int, help="only the first N PDF sets")
     s.add_argument("--model", default="claude-opus-5-5")
     s.set_defaults(fn=cmd_extract)
+
+    s = sub.add_parser("extract-images", help="PDF pages as images -> Gemini/OpenAI/OpenRouter/local model")
+    s.add_argument("--provider", choices=["gemini", "openai", "openrouter", "local"], required=True)
+    s.add_argument("--model", help="model id (see --list-models)")
+    s.add_argument("--list-models", action="store_true", help="print the models your key can use, then exit")
+    s.add_argument("--sources", help="comma list, default all manifests")
+    s.add_argument("--limit", type=int, help="only the first N PDF sets (try a few first)")
+    s.add_argument("--delay", type=float, default=4.0, help="seconds between requests (free tiers are rate-limited)")
+    s.set_defaults(fn=cmd_extract_images)
 
     s = sub.add_parser("build", help="merge work/*.jsonl -> dist/problems-<version>.sqlite")
     s.add_argument("inputs", nargs="*")

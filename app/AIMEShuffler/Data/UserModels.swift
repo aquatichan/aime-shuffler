@@ -16,8 +16,12 @@ import SwiftData
     var band: String?
     var topics: [String] = []
     var source: String = ""
+    /// One practice visit or one mock test. Wrong-then-right within a session still counts as solved.
+    var sessionID: String = ""
 
-    init(problemID: String, answer: String, verdict: String, seconds: Double, usedHints: Bool, problem: Problem) {
+    init(problemID: String, answer: String, verdict: String, seconds: Double, usedHints: Bool, problem: Problem,
+         sessionID: String) {
+        self.sessionID = sessionID
         self.problemID = problemID
         self.answer = answer
         self.verdict = verdict
@@ -90,16 +94,28 @@ import SwiftData
     var secondsOnProblem: [Double] = []
     var correct: [Bool] = []
     var score: Int = 0
+    /// "split" (8 + 7 with a break) or "classic" (15 in one block).
+    var formatID: String = "classic"
+    var part1EndedAt: Date?
+    var part2EndedAt: Date?
+    var breakEndedAt: Date?
 
-    init(title: String, kind: String, problemIDs: [String], timeLimit: Double) {
+    init(title: String, kind: String, problemIDs: [String], format: MockFormat) {
         self.title = title
         self.kind = kind
         self.problemIDs = problemIDs
-        self.timeLimit = timeLimit
+        self.formatID = format.id
+        self.timeLimit = format.parts.reduce(0) { $0 + $1.seconds }
         self.answers = Array(repeating: "", count: problemIDs.count)
         self.flagged = Array(repeating: false, count: problemIDs.count)
         self.secondsOnProblem = Array(repeating: 0, count: problemIDs.count)
     }
 
-    var deadline: Date { started.addingTimeInterval(timeLimit) }
+    var format: MockFormat { formatID == "split" ? .split : .classic(seconds: timeLimit) }
+
+    func phase(at now: Date = .now) -> MockPhase {
+        format.phase(started: started, partEndedEarly: [part1EndedAt, part2EndedAt], breakEndedEarly: [breakEndedAt], now: now)
+    }
+
+    var sessionID: String { "mock-\(Int(started.timeIntervalSince1970))" }
 }

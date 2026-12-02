@@ -1,0 +1,217 @@
+"""Tournament PDFs -> problems with any OpenAI-compatible vision model.
+
+The Claude path (pdf_extract.py) sends PDFs natively through the Batch API. This one
+renders each PDF page to an image and sends the pages to an OpenAI-style chat
+completions endpoint, so it works with:
+
+    gemini      https://generativelanguage.googleapis.com/v1beta/openai   GEMINI_API_KEY (has a free tier)
+    openai      https://api.openai.com/v1                                 OPENAI_API_KEY
+    openrouter  https://openrouter.ai/api/v1                              OPENROUTER_API_KEY
+    local       $LOCAL_BASE_URL (e.g. http://192.168.1.20:11434/v1)       LOCAL_API_KEY (optional)
+
+Usage:
+    export GEMINI_API_KEY=...
+    uv run aime-pipeline extract-images --provider gemini --list-models
+    uv run aime-pipeline extract-images --provider gemini --model <model> --sources mpfg --limit 2
+    uv run aime-pipeline extract-images --provider gemini --model <model>            # everything
+
+Each PDF set's result is saved in work/extracted/<key>.json as soon as it arrives, so an
+interrupted run picks up where it stopped. work/<source>.jsonl is rewritten at the end
+from every saved result.
+"""
+
+from __future__ import annotations
+
+import base64
+import io
+import json
+import os
+import re
+import time
+from pathlib import Path
+
+import httpx
+
+from ..fetch import Fetcher
+from ..model import write_jsonl
+from ..sources.tournaments import DISCOVERERS, PdfSet, read_manifest
+from .pdf_extract import SCHEMA, SYSTEM, WORK, _load, to_items
+
+PROVIDERS = {
+    "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai", "GEMINI_API_KEY"),
+    "openai": ("https://api.openai.com/v1", "OPENAI_API_KEY"),
+    "openrouter": ("https://openrouter.ai/api/v1", "OPENROUTER_API_KEY"),
+    "local": (None, "LOCAL_API_KEY"),
+}
+MAX_PAGES = 30  # per request; solutions pages beyond this are dropped (problems pages always go)
+RENDER_SCALE = 1.6  # ~1300 px wide for a letter page: enough for subscripts, small enough to send
+
+
+def endpoint(provider: str) -> tuple[str, str | None]:
+    base, key_env = PROVIDERS[provider]
+    if provider == "local":
+        base = os.environ.get("LOCAL_BASE_URL")
+        if not base:
+            raise SystemExit("Set LOCAL_BASE_URL, e.g. http://192.168.1.20:11434/v1")
+    key = os.environ.get(key_env)
+    if provider != "local" and not key:
+        raise SystemExit(f"Set {key_env} first (export {key_env}=...)")
+    return base.rstrip("/"), key
+
+
+def render_pages(pdf: bytes, scale: float = RENDER_SCALE) -> list[str]:
+    """Each page as a base64 PNG."""
+    import pypdfium2 as pdfium
+
+    out = []
+    doc = pdfium.PdfDocument(pdf)
+    for i in range(len(doc)):
+        img = doc[i].render(scale=scale).to_pil().convert("RGB")
+        buf = io.BytesIO()
+        img.save(buf, format="PNG", optimize=True)
+        out.append(base64.b64encode(buf.getvalue()).decode())
+    return out
+
+
+def build_messages(s: PdfSet, problem_pages: list[str], solution_pages: list[str]) -> list[dict]:
+    room = max(MAX_PAGES - len(problem_pages), 0)
+    content: list[dict] = [{
+        "type": "text",
+        "text": f"{s.contest} {s.year}{' ' + s.season if s.season else ''}, round: {s.round}. "
+                f"Pages 1-{len(problem_pages)} below are the problems PDF"
+                + (f"; the next {min(len(solution_pages), room)} are the solutions PDF." if solution_pages else ".")
+                + " figure_page counts pages of the problems PDF only. Extract every problem.",
+    }]
+    for k, png in enumerate(problem_pages, 1):
+        content += [{"type": "text", "text": f"Problems PDF, page {k}"},
+                    {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{png}"}}]
+    for k, png in enumerate(solution_pages[:room], 1):
+        content += [{"type": "text", "text": f"Solutions PDF, page {k}"},
+                    {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{png}"}}]
+    schema = json.dumps(SCHEMA)
+    return [
+        {"role": "system", "content": SYSTEM + "\n\nReply with one JSON object only, matching this JSON Schema:\n" + schema},
+        {"role": "user", "content": content},
+    ]
+
+
+def parse_json(text: str) -> dict:
+    """The model's JSON, tolerating ```json fences and text around the object."""
+    t = text.strip()
+    m = re.search(r"```(?:json)?\s*(.*?)```", t, re.S)
+    if m:
+        t = m.group(1)
+    if not t.lstrip().startswith("{"):
+        start, end = t.find("{"), t.rfind("}")
+        if start < 0 or end <= start:
+            raise ValueError("no JSON object in the reply")
+        t = t[start:end + 1]
+    data = json.loads(t)
+    problems = []
+    for p in data.get("problems", []):
+        if not isinstance(p, dict) or "number" not in p or "statement" not in p:
+            continue
+        problems.append({
+            "number": int(p["number"]),
+            "statement": str(p["statement"]),
+            "answer": str(p.get("answer") or ""),
+            "solution": str(p.get("solution") or ""),
+            "is_proof": bool(p.get("is_proof", False)),
+            "depends_on_previous": bool(p.get("depends_on_previous", False)),
+            "has_figure": bool(p.get("has_figure", False)),
+            "figure_page": p.get("figure_page"),
+            "figure_bbox": p.get("figure_bbox"),
+            "guts_set": p.get("guts_set"),
+        })
+    return {"problems": problems, "notes": str(data.get("notes") or "")}
+
+
+def call(client: httpx.Client, base: str, key: str | None, model: str, messages: list[dict], provider: str) -> str:
+    headers = {"content-type": "application/json"}
+    if key:
+        headers["authorization"] = f"Bearer {key}"
+    if provider == "openrouter":
+        headers["X-Title"] = "AIME Shuffler pipeline"
+    body = {"model": model, "messages": messages, "response_format": {"type": "json_object"}, "max_tokens": 32000}
+    for attempt in range(6):
+        r = client.post(f"{base}/chat/completions", json=body, headers=headers)
+        if r.status_code == 429 or r.status_code >= 500:  # rate limit or server busy: back off and retry
+            wait = float(r.headers.get("retry-after") or 0) or min(60, 5 * 2**attempt)
+            print(f"    {r.status_code}, waiting {wait:.0f}s", flush=True)
+            time.sleep(wait)
+            continue
+        if r.status_code == 400 and "response_format" in r.text and "response_format" in body:
+            body.pop("response_format")  # some servers don't support JSON mode; the prompt still asks for JSON
+            continue
+        if r.status_code != 200:
+            raise RuntimeError(f"{provider} answered {r.status_code}: {r.text[:300]}")
+        msg = r.json()["choices"][0]["message"]
+        return msg.get("content") or ""
+    raise RuntimeError(f"{provider} kept rate-limiting; try again later or raise --delay")
+
+
+def list_models(provider: str) -> None:
+    base, key = endpoint(provider)
+    r = httpx.get(f"{base}/models", headers={"authorization": f"Bearer {key}"} if key else {}, timeout=30)
+    r.raise_for_status()
+    rows = r.json().get("data") or r.json().get("models") or []
+    for m in sorted({(x.get("id") or x.get("name") or "").removeprefix("models/") for x in rows}):
+        print(m)
+
+
+def run(a, client: httpx.Client | None = None, fetcher: Fetcher | None = None) -> None:
+    if a.list_models:
+        list_models(a.provider)
+        return
+    if not a.model:
+        raise SystemExit("Pick a model with --model (see --list-models).")
+    base, key = endpoint(a.provider)
+    names = a.sources.split(",") if a.sources else [*DISCOVERERS, "arml"]
+    sets = [s for n in names for s in read_manifest(n)]
+    if a.limit:
+        sets = sets[: a.limit]
+    f = fetcher or Fetcher(min_interval=0.5)
+    client = client or httpx.Client(timeout=600)
+    out_dir = WORK / "extracted"
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    done = failed = 0
+    for i, s in enumerate(sets, 1):
+        path = out_dir / f"{s.key}.json"
+        if path.exists():
+            continue  # already extracted on an earlier run
+        probs = _load(f, s.problems_url)
+        if not probs:
+            print(f"[{i}/{len(sets)}] {s.key}: problems PDF missing, skipped")
+            continue
+        sols = _load(f, s.solutions_url) if s.solutions_url and s.solutions_url != s.problems_url else None
+        try:
+            messages = build_messages(s, render_pages(probs), render_pages(sols) if sols else [])
+            text = call(client, base, key, a.model, messages, a.provider)
+            data = parse_json(text)
+        except Exception as e:  # keep going; the set is retried on the next run
+            failed += 1
+            print(f"[{i}/{len(sets)}] {s.key}: FAILED {e}", flush=True)
+            continue
+        data["_provider"] = f"{a.provider}:{a.model}"
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=1))
+        done += 1
+        print(f"[{i}/{len(sets)}] {s.key}: {len(data['problems'])} problems", flush=True)
+        time.sleep(a.delay)
+
+    # Rebuild work/<source>.jsonl from every saved result (this run's and earlier ones).
+    per_source: dict[str, list] = {}
+    all_sets = [s for n in [*DISCOVERERS, "arml"] for s in read_manifest(n)]
+    for s in all_sets:
+        path = out_dir / f"{s.key}.json"
+        if path.exists():
+            data = json.loads(path.read_text())
+            items = to_items(s, data, _load(f, s.problems_url))
+            for it in items:
+                if "_provider" in data:
+                    it.attribution = (it.attribution or "") + f" Transcribed by {data['_provider']}."
+            per_source.setdefault(s.source, []).extend(items)
+    for src, items in per_source.items():
+        n = write_jsonl(WORK / f"{src}.jsonl", items)
+        print(f"{src}: {n} problems -> work/{src}.jsonl")
+    print(f"done: {done} new sets, {failed} failed (rerun to retry them)")

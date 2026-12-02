@@ -12,6 +12,7 @@ struct MockSetupView: View {
     @State private var contest: PastContest?
     @State private var sources: Set<String> = []  // empty = all
     @State private var unseenOnly = true
+    @State private var split = true
     @State private var timeLimit: TimeInterval = MockExam.defaultTimeLimit
     @State private var error: String?
 
@@ -53,14 +54,22 @@ struct MockSetupView: View {
                     }
                 }
                 Section {
-                    Picker("Time limit", selection: $timeLimit) {
-                        Text("3 hours (real AIME)").tag(3.0 * 3600)
-                        Text("2 hours").tag(2.0 * 3600)
-                        Text("90 minutes").tag(90.0 * 60)
-                        Text("1 hour").tag(3600.0)
+                    Picker("Format", selection: $split) {
+                        Text("Two halves: 8 + 7, 90 min each, 10-min break").tag(true)
+                        Text("One block: all 15").tag(false)
+                    }
+                    if !split {
+                        Picker("Time limit", selection: $timeLimit) {
+                            Text("3 hours").tag(3.0 * 3600)
+                            Text("2 hours").tag(2.0 * 3600)
+                            Text("90 minutes").tag(90.0 * 60)
+                            Text("1 hour").tag(3600.0)
+                        }
                     }
                 } footer: {
-                    Text("The clock keeps running if you leave the app, like the real test. AI help unlocks after you submit.")
+                    Text(split
+                         ? "Problems 1–8 in the first 90 minutes, a 10-minute break, then problems 9–15 in the second 90 minutes. Part 1 answers lock when it ends. You can finish a half early or skip the break."
+                         : "The clock keeps running if you leave the app, like the real test. AI help unlocks after you submit.")
                 }
                 if let error {
                     Text(error).foregroundStyle(.red)
@@ -84,12 +93,14 @@ struct MockSetupView: View {
         #endif
     }
 
+    private var format: MockFormat { split ? .split : .classic(seconds: timeLimit) }
+
     private func start() {
         do {
             if usePast, let c = contest {
-                try app.startMock(.past(c), timeLimit: timeLimit)
+                try app.startMock(.past(c), format: format)
             } else {
-                try app.startMock(.generated(sources: sources, unseenOnly: unseenOnly), timeLimit: timeLimit)
+                try app.startMock(.generated(sources: sources, unseenOnly: unseenOnly), format: format)
             }
             dismiss()
         } catch MockExam.GenerateError.notEnough(let band, let have, let need) {
@@ -110,9 +121,32 @@ struct MockExamView: View {
     var body: some View {
         if session.isFinished {
             MockResultsView(session: session)
+        } else if case .breakTime(let after, let endsAt) = session.phase {
+            breakScreen(after: after, endsAt: endsAt)
         } else {
             exam
         }
+    }
+
+    private func breakScreen(after part: Int, endsAt: Date) -> some View {
+        VStack(spacing: 16) {
+            Spacer()
+            Image(systemName: "cup.and.saucer").font(.system(size: 44)).foregroundStyle(.secondary)
+            Text("Break").font(.largeTitle.bold())
+            TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                Text(MockExam.clock(endsAt.timeIntervalSince(ctx.date)))
+                    .font(.system(size: 40, weight: .semibold, design: .rounded).monospacedDigit())
+                    .onChange(of: ctx.date) { session.tick() }
+            }
+            let next = session.test.format.problems(inPart: part + 1)
+            Text("Part \(part + 1) is locked. Part \(part + 2) (problems \(next.lowerBound + 1)–\(next.upperBound)) starts when the break ends.")
+                .multilineTextAlignment(.center).foregroundStyle(.secondary).frame(maxWidth: 420)
+            Button("Start part \(part + 2) now") { session.skipBreak() }
+                .buttonStyle(.borderedProminent)
+            Spacer()
+        }
+        .frame(maxWidth: .infinity)
+        .padding()
     }
 
     private var exam: some View {
@@ -142,30 +176,46 @@ struct MockExamView: View {
             Divider()
             HStack(spacing: 12) {
                 Button("Previous") { session.go(to: session.index - 1) }
-                    .disabled(session.index == 0)
+                    .disabled(!session.openRange.contains(session.index - 1))
                     .keyboardShortcut(.leftArrow, modifiers: .command)
                 answerField
                 Button("Next") { session.go(to: session.index + 1) }
-                    .disabled(session.index == session.problems.count - 1)
+                    .disabled(!session.openRange.contains(session.index + 1))
                     .keyboardShortcut(.rightArrow, modifiers: .command)
             }
             .buttonStyle(.bordered)
             .padding(12)
             .frame(maxWidth: 860)
         }
-        .confirmationDialog("Submit the test?", isPresented: $confirmSubmit) {
-            Button("Submit") { session.submit() }
+        .confirmationDialog(session.isLastPart ? "Submit the test?" : "Finish this part early?", isPresented: $confirmSubmit) {
+            if session.isLastPart {
+                Button("Submit") { session.submit() }
+            } else {
+                Button("Finish part and start the break") { session.endCurrentPartEarly() }
+            }
         } message: {
-            Text("\(session.answeredCount) of \(session.problems.count) answered. You can't change answers after submitting.")
+            if session.isLastPart {
+                Text("\(session.answeredCount) of \(session.problems.count) answered. You can't change answers after submitting.")
+            } else {
+                Text("This part's answers lock and the 10-minute break starts.")
+            }
         }
     }
 
     private var topBar: some View {
         HStack {
-            Text(session.test.title).font(.headline).lineLimit(1)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(session.test.title).font(.headline).lineLimit(1)
+                if session.test.format.parts.count > 1, let p = session.currentPart {
+                    Text("Part \(p + 1) of \(session.test.format.parts.count)").font(.caption).foregroundStyle(.secondary)
+                }
+            }
             Spacer()
             TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                let left = session.test.deadline.timeIntervalSince(ctx.date)
+                let left: TimeInterval = {
+                    if case .part(_, let end) = session.phase { return end.timeIntervalSince(ctx.date) }
+                    return 0
+                }()
                 Text(MockExam.clock(left))
                     .font(.title3.monospacedDigit().bold())
                     .foregroundStyle(left < 600 ? .red : .primary)
@@ -173,7 +223,8 @@ struct MockExamView: View {
             }
             Spacer()
             Text("\(session.answeredCount)/\(session.problems.count)").foregroundStyle(.secondary)
-            Button("Submit") { confirmSubmit = true }.buttonStyle(.borderedProminent)
+            Button(session.isLastPart ? "Submit" : "Finish part \((session.currentPart ?? 0) + 1)") { confirmSubmit = true }
+                .buttonStyle(.borderedProminent)
             Menu {
                 Button("Leave test (keeps running)") { app.closeMock() }
             } label: { Image(systemName: "ellipsis.circle") }
@@ -187,6 +238,7 @@ struct MockExamView: View {
             HStack(spacing: 8) {
                 ForEach(session.problems.indices, id: \.self) { i in
                     let answered = !session.test.answers[i].isEmpty
+                    let open = session.openRange.contains(i)
                     Button { session.go(to: i) } label: {
                         Text("\(i + 1)").font(.callout.monospacedDigit().bold())
                             .frame(width: 34, height: 34)
@@ -198,8 +250,11 @@ struct MockExamView: View {
                                     Image(systemName: "flag.fill").font(.system(size: 9)).foregroundStyle(.orange)
                                 }
                             }
+                            .opacity(open ? 1 : 0.35)
                     }
                     .buttonStyle(.plain)
+                    .disabled(!open)
+                    .help(open ? "" : "Not in the current part")
                 }
             }
             .padding(.horizontal).padding(.vertical, 8)
@@ -223,7 +278,7 @@ struct MockExamView: View {
                 #if os(iOS)
                 .keyboardType(.numberPad)
                 #endif
-                .onSubmit { if session.index < session.problems.count - 1 { session.go(to: session.index + 1) } }
+                .onSubmit { session.go(to: session.index + 1) }
             if !session.answer.isEmpty {
                 Button("Clear") { session.answer = "" }.buttonStyle(.borderless)
             }

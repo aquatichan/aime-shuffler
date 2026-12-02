@@ -35,9 +35,17 @@ cd pipeline
 uv sync
 uv run aime-pipeline seed                 # AIME + verified solutions -> work/hf.jsonl, AMC 12 #21-25 -> work/amc12.jsonl
 uv run aime-pipeline discover             # tournament PDFs -> manifests/*.json (already committed)
+# Tournament PDFs -> problems. Either route works; results land in work/<source>.jsonl.
+# a) Any vision model through an OpenAI-style API (Gemini has a free tier):
+export GEMINI_API_KEY=...
+uv run aime-pipeline extract-images --provider gemini --list-models
+uv run aime-pipeline extract-images --provider gemini --model <model> --sources mpfg --limit 2   # try 2 rounds
+uv run aime-pipeline extract-images --provider gemini --model <model>                           # all 503 rounds, resumable
+#    (also --provider openai / openrouter / local with OPENAI_API_KEY / OPENROUTER_API_KEY / LOCAL_BASE_URL)
+# b) Claude's Batch API (reads PDFs natively, half price):
 export ANTHROPIC_API_KEY=...
 uv run aime-pipeline extract --dry-run    # token count + cost estimate, spends nothing
-uv run aime-pipeline extract --submit     # one Message Batch (50% price)
+uv run aime-pipeline extract --submit     # one Message Batch
 uv run aime-pipeline extract --collect <batch_id>
 uv run aime-pipeline build                # merges work/*.jsonl -> dist/problems.sqlite + dist/assets/
 uv run pytest
@@ -65,6 +73,26 @@ You can also import a newer bank from inside the app: Sidebar → Import bank…
 
 Core logic tests: `cd app/Packages/AIMECore && swift test`.
 
+## Tracking progress
+
+Sidebar → **All problems** lists every problem in the bank with one status:
+
+| Status | Meaning |
+|---|---|
+| Not tried | no attempts |
+| Correct | solved on the first visit |
+| Incorrect | missed or revealed on the only visit so far |
+| Reattempted | came back later and got it right |
+| Hole | came back later and still missed it |
+
+A visit (one practice session, or one mock test) counts as correct if any answer in it was right. Click a problem to see every attempt, grouped by visit, with ISO 8601 timestamps, the answer given, time spent and whether AI help was used. Filter by status or contest, or search by id.
+
+## Whiteboard
+
+Tools: select, move the board, pen, shapes (rectangle, circle/ellipse, line, arrow, triangle, polygon), eraser. Select a shape to move it, drag its **green dot** to resize, change its color or width, fill it, or delete it (Delete key on Mac). The color row has presets plus the system color wheel.
+
+**Draw and hold**: pause at the end of a pen stroke and a rough circle, box, triangle or straight line snaps to a clean shape, like Notes and Freeform. (Apple's own shape recognition isn't available to third-party apps, so the app has its own recognizer.) The wand button snaps every stroke instead.
+
 ## Mock AIME
 
 Sidebar → Mock AIME → New mock AIME:
@@ -72,7 +100,7 @@ Sidebar → Mock AIME → New mock AIME:
 - **Generated**: #1–5 from the AIME 1–5 band, #6–10 from 6–10, #11–15 from 11–15, easiest first within each group, with topics mixed. Only problems with 000–999 answers are used, and by default only ones you haven't seen.
 - **Real past AIME**: any AIME whose 15 problems are all in the bank.
 
-The clock is wall time (3 hours by default) and keeps running if you leave the app; an unfinished test resumes on launch and submits itself at the deadline. AI help is off until you submit. Results show the score per group of five and the time spent on each problem. Each problem is recorded as an attempt, misses go into the review queue, and tapping a row opens the problem with its solutions and the tutor.
+Default format: problems 1–8 in a 90-minute first half, a 10-minute break, then problems 9–15 in a 90-minute second half. First-half answers lock when it ends; you can finish a half early or skip the break. The older single 3-hour block is still an option. The clock is wall time and keeps running if you leave the app; an unfinished test resumes on launch and submits itself at the deadline. AI help is off until you submit. Results show the score per group of five and the time spent on each problem. Each problem is recorded as an attempt, misses go into the review queue, and tapping a row opens the problem with its solutions and the tutor.
 
 ## Problem of the day
 

@@ -11,6 +11,9 @@ import SwiftUI
     var storeError: String?
     var practice: PracticeModel?
     var mock: MockSession?
+    /// What the detail area shows: the practice/mock screen or the list of all problems.
+    enum Screen { case practice, problems }
+    var screen: Screen = .practice
     var emptyFilterMessage: String?
     var modelContext: ModelContext? {
         didSet { if oldValue == nil { resumeUnfinishedMock(); refreshDaily() } }
@@ -83,6 +86,7 @@ import SwiftUI
     func open(_ p: Problem, review: Bool = false) {
         guard let store, let ctx = modelContext else { return }
         mock = nil
+        screen = .practice
         practice = PracticeModel(problem: p, store: store, app: self, context: ctx, review: review)
     }
 
@@ -92,10 +96,10 @@ import SwiftUI
     /// problems already in review always get rescheduled; new ones enter review only
     /// when missed, revealed, slow or hint-assisted.
     func recordAttempt(problem: Problem, answer: String, verdict: String, correct: Bool,
-                       seconds: Double, usedHints: Bool, final: Bool) {
+                       seconds: Double, usedHints: Bool, final: Bool, sessionID: String) {
         guard let ctx = modelContext else { return }
         let a = Attempt(problemID: problem.id, answer: answer, verdict: verdict, seconds: seconds,
-                        usedHints: usedHints, problem: problem)
+                        usedHints: usedHints, problem: problem, sessionID: sessionID)
         ctx.insert(a)
         guard final else { return }
         let grade = ReviewScheduler.grade(correct: correct, usedHints: usedHints, seconds: seconds, band: problem.band)
@@ -117,7 +121,7 @@ import SwiftUI
         case past(PastContest)
     }
 
-    func startMock(_ kind: MockKind, timeLimit: TimeInterval) throws {
+    func startMock(_ kind: MockKind, format: MockFormat) throws {
         guard let store, let ctx = modelContext else { return }
         let ids: [String]
         let title: String
@@ -132,16 +136,18 @@ import SwiftUI
             title = c.title
         }
         let test = MockTest(title: title, kind: { if case .past = kind { return "past" } else { return "generated" } }(),
-                            problemIDs: ids, timeLimit: timeLimit)
+                            problemIDs: ids, format: format)
         ctx.insert(test)
         try? ctx.save()
         practice = nil
+        screen = .practice
         mock = MockSession(test: test, store: store, app: self)
     }
 
     func openMock(_ test: MockTest) {
         guard let store else { return }
         practice = nil
+        screen = .practice
         mock = MockSession(test: test, store: store, app: self)
     }
 
@@ -182,6 +188,8 @@ import SwiftUI
     private var hintsUsed = false
     private let context: ModelContext
     private weak var app: AppModel?
+    /// This visit to the problem; every attempt made before leaving it shares the id.
+    let sessionID = "practice-" + UUID().uuidString
 
     enum AITab: String, CaseIterable { case chat = "Chat", board = "Board" }
 
@@ -271,6 +279,6 @@ import SwiftUI
 
     private func record(verdict: String, correct: Bool, final: Bool) {
         app?.recordAttempt(problem: problem, answer: answerText, verdict: verdict, correct: correct, seconds: elapsed,
-                           usedHints: hintsUsed || !tutor.items.isEmpty, final: final)
+                           usedHints: hintsUsed || !tutor.items.isEmpty, final: final, sessionID: sessionID)
     }
 }

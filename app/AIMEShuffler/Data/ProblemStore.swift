@@ -127,6 +127,13 @@ final class ProblemStore: @unchecked Sendable {
         }
     }
 
+    /// Every problem, for the "All problems" list (about 1,300 rows; fine to load at once).
+    func allProblems() throws -> [Problem] {
+        try dbQueue.read { db in
+            try Row.fetchAll(db, sql: "SELECT * FROM problem ORDER BY contest, year, season, number").map(Self.problem(from:))
+        }
+    }
+
     func solutions(problemID: String) throws -> [ProblemSolution] {
         try dbQueue.read { db in
             try Row.fetchAll(db, sql: "SELECT * FROM solution WHERE problem_id = ? ORDER BY idx", arguments: [problemID]).map {
