@@ -1,6 +1,6 @@
 *.xcodeproj/
 DerivedData/
-.build/
+build/
 .swiftpm/
 Resources/Bank/*.sqlite
 Resources/Bank/assets/
