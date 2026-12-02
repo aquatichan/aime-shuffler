@@ -1,0 +1,72 @@
+# Generate the Xcode project on your Mac:
+#   brew install xcodegen && cd app && ./scripts/fetch-katex.sh && xcodegen
+name: AIMEShuffler
+options:
+  bundleIdPrefix: local.aimeshuffler
+  deploymentTarget:
+    iOS: "18.0"
+    macOS: "15.0"
+  createIntermediateGroups: true
+
+packages:
+  AIMECore:
+    path: Packages/AIMECore
+  GRDB:
+    url: https://github.com/groue/GRDB.swift
+    from: 7.0.0
+
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""  # set your team to run on a device
+
+targets:
+  AIMEShuffler:
+    type: application
+    supportedDestinations: [iOS, macOS]
+    sources:
+      - path: AIMEShuffler
+      - path: Resources
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: AIMECore
+      - package: GRDB
+    info:
+      path: AIMEShuffler/Info.plist
+      properties:
+        CFBundleDisplayName: AIME Shuffler
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~iphone: [UIInterfaceOrientationPortrait]
+        LSApplicationCategoryType: public.app-category.education
+        # The local model server is plain HTTP on your LAN / Tailscale / SSH tunnel.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        NSLocalNetworkUsageDescription: Connects to your own AI model server on the local network.
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: local.aimeshuffler.bundle
+            UTTypeDescription: AIME Shuffler problem bank
+            UTTypeConformsTo: [public.database]
+            UTTypeTagSpecification:
+              public.filename-extension: [sqlite]
+    entitlements:
+      path: AIMEShuffler/AIMEShuffler.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.security.files.user-selected.read-only: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.aimeshuffler.app
+        ENABLE_PREVIEWS: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+
+  AIMEShufflerTests:
+    type: bundle.unit-test
+    supportedDestinations: [iOS, macOS]
+    sources: [AIMEShufflerTests]
+    dependencies:
+      - target: AIMEShuffler

@@ -1,0 +1,9 @@
+*.xcodeproj/
+DerivedData/
+.build/
+.swiftpm/
+Resources/Bank/*.sqlite
+Resources/Bank/assets/
+Resources/MathView/vendor/
+AIMEShuffler/Info.plist
+AIMEShuffler/AIMEShuffler.entitlements

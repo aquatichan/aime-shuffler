@@ -1,0 +1,7 @@
+== Problem ==
+What is <math>2+3</math>?
+
+<math>\textbf{(A) } 4 \qquad \textbf{(B) } 5 \qquad \textbf{(C) } 6 \qquad \textbf{(D) } 7 \qquad \textbf{(E) } 8</math>
+
+== Solution ==
+It is <math>\boxed{\textbf{(B) } 5}</math>.

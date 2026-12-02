@@ -1,0 +1,1122 @@
+[
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2025,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC_2025_Team.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/Team-Solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2025,
+  "season": null,
+  "round": "alg",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC_2025_Algebra_A.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/Algebra-A-Solutions-8m9y.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2025,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC_2025_Combinatorics_A.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/Combinatorics-A-Solutions-dxnt.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2025,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC_2025_Geometry_A.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/Geometry-A-Solutions-6t2d.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2025,
+  "season": null,
+  "round": "nt",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC_2025_Number_Theory_A.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/Number-Theory-A-Solutions-b7c9.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2025,
+  "season": null,
+  "round": "finals",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC_2025_Indiv_Finals_A.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/Individual-Finals-A-Solutions-ztd5.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2024,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC_2024_Team_Round.pdf",
+  "solutions_url": null,
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2024,
+  "season": null,
+  "round": "alg",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC_2024_Algebra_A.pdf",
+  "solutions_url": null,
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2024,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC_2024_Combinatorics_A.pdf",
+  "solutions_url": null,
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2024,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC_2024_Geometry_A.pdf",
+  "solutions_url": null,
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2024,
+  "season": null,
+  "round": "nt",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC_2024_NT_A.pdf",
+  "solutions_url": null,
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2024,
+  "season": null,
+  "round": "finals",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC_2024_Indiv_Finals_A.pdf",
+  "solutions_url": null,
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2023,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://pumac.princeton.edu/s/Team_Round_2023.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/Team_Round_2023-2.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2023,
+  "season": null,
+  "round": "alg",
+  "problems_url": "https://pumac.princeton.edu/s/Algebra_A_2023.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/Algebra_A_2023-2.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2023,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://pumac.princeton.edu/s/Combinatorics_A_2023.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/Combinatorics_A_2023-2.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2023,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://pumac.princeton.edu/s/Geometry_A_2023.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/Geometry_A_2023-2.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2023,
+  "season": null,
+  "round": "nt",
+  "problems_url": "https://pumac.princeton.edu/s/Number_Theory_A_2023.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/Number_Theory_A_2023-2.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2023,
+  "season": null,
+  "round": "finals",
+  "problems_url": "https://pumac.princeton.edu/s/Indiv_Finals_A_2023.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/Indiv_Finals_A_2023-2.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2022,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://pumac.princeton.edu/s/Team_Round_2022_.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/Team_Round_2022_Sol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2022,
+  "season": null,
+  "round": "alg",
+  "problems_url": "https://pumac.princeton.edu/s/Algebra_A_2022_.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/Algebra_A_2022_Sol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2022,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://pumac.princeton.edu/s/Combinatorics_A_2022_.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/Combinatorics_A_2022_Sol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2022,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://pumac.princeton.edu/s/Geometry_A_2022_.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/Geometry_A_2022_Sol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2022,
+  "season": null,
+  "round": "nt",
+  "problems_url": "https://pumac.princeton.edu/s/Number_Theory_A_2022_.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/Number_Theory_A_2022_Sol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2022,
+  "season": null,
+  "round": "finals",
+  "problems_url": "https://pumac.princeton.edu/s/Indiv_Finals_A_2022_.pdf",
+  "solutions_url": null,
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2021,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC_2021_Team.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC_2021_Team_Solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2021,
+  "season": null,
+  "round": "alg",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC_2021_Algebra_A.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC_2021_AlgA_Solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2021,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC_2021_Combo_A.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC_2021_ComboA_Solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2021,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://pumac.princeton.edu/s/GeoA_2021-1.pdf",
+  "solutions_url": null,
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2021,
+  "season": null,
+  "round": "nt",
+  "problems_url": "https://pumac.princeton.edu/s/PuMaC_Number_Theory_A_2021-1.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PuMaC_Number_Theory_A_2021_Solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2021,
+  "season": null,
+  "round": "finals",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC_2021_Finals_A.pdf",
+  "solutions_url": null,
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2020,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC_2020_Team_problems.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC_2020_Team_solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2020,
+  "season": null,
+  "round": "alg",
+  "problems_url": "https://pumac.princeton.edu/s/2020AlgebraAQuestions.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/2020AlgebraASolutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2020,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://pumac.princeton.edu/s/2020__PUMaC_Combinatorics_A-2.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/2020__PUMaC_Combinatorics_A_Solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2020,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://pumac.princeton.edu/s/2020GeometryA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/2020GeometryASols.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2020,
+  "season": null,
+  "round": "nt",
+  "problems_url": "https://pumac.princeton.edu/s/PuMaC_Number_Theory_A_2020.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PuMaC_Number_Theory_A_2020_Solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2020,
+  "season": null,
+  "round": "finals",
+  "problems_url": "https://pumac.princeton.edu/s/2020_Indiv_Finals_A.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/2020_Indiv_Finals_A_sols.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2019,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://pumac.princeton.edu/s/2019Team.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/2019Team-Sols-9xbm.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2019,
+  "season": null,
+  "round": "alg",
+  "problems_url": "https://pumac.princeton.edu/s/2019Algebra_A.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/2019Algebra_ASOLS.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2019,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://pumac.princeton.edu/s/2019Combo_A.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/2019Combo_A_Sols.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2019,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://pumac.princeton.edu/s/2019Geometry_A.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/2019Geometry_A-SOLS.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2019,
+  "season": null,
+  "round": "nt",
+  "problems_url": "https://pumac.princeton.edu/s/2019NT_A_Div.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/2019NT_SOLS_A.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2019,
+  "season": null,
+  "round": "finals",
+  "problems_url": "https://pumac.princeton.edu/s/2019Indiv_Finals_A.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/2019Indiv_Finals_A-SOLS.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2018,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://pumac.princeton.edu/s/2018_Team_Round.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/Team-Round-Solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2018,
+  "season": null,
+  "round": "alg",
+  "problems_url": "https://pumac.princeton.edu/s/Algebra-A-Test.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/Algebra-A-Solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2018,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://pumac.princeton.edu/s/Combinatorics-A-Test.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/Combinatorics-A-Solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2018,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://pumac.princeton.edu/s/Geometry-A-Test.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/Geometry-A-Solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2018,
+  "season": null,
+  "round": "nt",
+  "problems_url": "https://pumac.princeton.edu/s/Number-Theory-A-Test.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/Number-Theory-A-Solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2018,
+  "season": null,
+  "round": "finals",
+  "problems_url": "https://pumac.princeton.edu/s/Individual-Finals-A-Test.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/Individual-Finals-A-Solutions-293a.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2017,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2017_Team_Round.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2017_Team_Solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2017,
+  "season": null,
+  "round": "alg",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2017_Algebra_A.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2017_Algebra_A_Solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2017,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2017_Combo_A.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2017_Combo_A_Solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2017,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2017_Geo_A.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2017_Geo_A_Solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2017,
+  "season": null,
+  "round": "nt",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2017_NT_A.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC_2017_NT_A_SolRevised.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2017,
+  "season": null,
+  "round": "finals",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2017_Finals_A.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2017_Finals_A_Solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2016,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2016_Team.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2016_TeamSol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2016,
+  "season": null,
+  "round": "alg",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2016_AlgebraA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2016_AlgebraASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2016,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2016_CombinatoricsA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2016_CombinatoricsASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2016,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2016_GeometryA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2016_GeometryASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2016,
+  "season": null,
+  "round": "nt",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2016_NumberTheoryA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2016_NumberTheoryASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2016,
+  "season": null,
+  "round": "finals",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2016_FinalsA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2016_FinalsASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2015,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2015_Team.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2015_TeamSol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2015,
+  "season": null,
+  "round": "alg",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2015_AlgebraA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2015_AlgebraASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2015,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2015_CombinatoricsA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2015_CombinatoricsASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2015,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2015_GeometryA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2015_GeometryASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2015,
+  "season": null,
+  "round": "nt",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2015_NumberTheoryA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2015_NumberTheoryASol-wes5.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2015,
+  "season": null,
+  "round": "finals",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2015_FinalsA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2015_FinalsASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2014,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2014_Team.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2014_TeamSol-5kme.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2014,
+  "season": null,
+  "round": "alg",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2014_AlgebraA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2014_AlgebraASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2014,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2014_CombinatoricsA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2014_CombinatoricsASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2014,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2014_GeometryA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2014_GeometryASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2014,
+  "season": null,
+  "round": "nt",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2014_NumberTheoryA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2014_NumberTheoryASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2014,
+  "season": null,
+  "round": "finals",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2014_FinalsA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2014_FinalsASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2013,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2013_Team.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2013_TeamSol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2013,
+  "season": null,
+  "round": "alg",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2013_AlgebraA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2013_AlgebraASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2013,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2013_CombinatoricsA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2013_CombinatoricsASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2013,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2013_GeometryA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2013_GeometryASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2013,
+  "season": null,
+  "round": "nt",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2013_NumberTheoryA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2013_NumberTheoryASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2013,
+  "season": null,
+  "round": "finals",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2013_FinalsA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2013_FinalsASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2012,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2012_Team.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2012_TeamSol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2012,
+  "season": null,
+  "round": "alg",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2012_AlgebraA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2012_AlgebraASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2012,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2012_CombinatoricsA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2012_CombinatoricsASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2012,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2012_GeometryA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2012_GeometryASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2012,
+  "season": null,
+  "round": "nt",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2012_NumberTheoryA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2012_NumberTheoryASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2012,
+  "season": null,
+  "round": "finals",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2012_FinalsA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2012_FinalsASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2011,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2011_Team.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2011_TeamSol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2011,
+  "season": null,
+  "round": "alg",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2011_AlgebraA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2011_AlgebraASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2011,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2011_CombinatoricsA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2011_CombinatoricsASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2011,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2011_GeometryA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2011_GeometryASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2011,
+  "season": null,
+  "round": "nt",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2011_NumberTheoryA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2011_NumberTheoryASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2011,
+  "season": null,
+  "round": "finals",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2011_FinalsA.pdf",
+  "solutions_url": null,
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2010,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2010_Team.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2010_TeamSol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2010,
+  "season": null,
+  "round": "alg",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2010_AlgebraA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2010_AlgebraASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2010,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2010_CombinatoricsA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2010_CombinatoricsASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2010,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2010_GeometryA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2010_GeometryASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2010,
+  "season": null,
+  "round": "nt",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2010_NumberTheoryA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2010_NumberTheoryASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2009,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2009_TeamRound.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2009_TeamRoundSol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2009,
+  "season": null,
+  "round": "alg",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2009_AlgebraA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2009_AlgebraASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2009,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2009_CombinatoricsA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2009_CombinatoricsASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2009,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2009_GeometryA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2009_GeometryASol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2009,
+  "season": null,
+  "round": "nt",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2009_NumberTheoryA.pdf",
+  "solutions_url": null,
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2008,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2008_TeamB.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2008_TeamSol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2008,
+  "season": null,
+  "round": "alg",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2008_AlgebraA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2008_AlgebraSol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2008,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2008_CombinatoricsA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2008_CombinatoricsSol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2008,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2008_GeometryA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2008_GeometrySol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2008,
+  "season": null,
+  "round": "nt",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2008_NumberTheoryA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2008_NumberTheorySol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2008,
+  "season": null,
+  "round": "finals",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2008_FinalsA.pdf",
+  "solutions_url": "https://pumac.princeton.edu/s/PUMaC2008_FinalsSol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2007,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://pumac.princeton.edu/s/TeamAB.pdf",
+  "solutions_url": null,
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2007,
+  "season": null,
+  "round": "alg",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2007_AlgebraA.pdf",
+  "solutions_url": null,
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2007,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2007_CombinatoricsA.pdf",
+  "solutions_url": null,
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2007,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2007_GeometryA.pdf",
+  "solutions_url": null,
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2007,
+  "season": null,
+  "round": "nt",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2007_NumberTheoryA.pdf",
+  "solutions_url": null,
+  "answers_url": null
+ },
+ {
+  "source": "pumac",
+  "contest": "PUMaC",
+  "year": 2007,
+  "season": null,
+  "round": "finals",
+  "problems_url": "https://pumac.princeton.edu/s/PUMaC2007_FinalsA.pdf",
+  "solutions_url": null,
+  "answers_url": null
+ }
+]

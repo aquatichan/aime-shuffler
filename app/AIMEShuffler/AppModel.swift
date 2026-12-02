@@ -1,0 +1,192 @@
+import AIMECore
+import Foundation
+import SwiftData
+import SwiftUI
+
+/// App-wide state: the problem bank, settings, network reachability and the current practice problem.
+@MainActor @Observable final class AppModel {
+    let settings = AppSettings()
+    let reachability: LocalReachability
+    var store: ProblemStore?
+    var storeError: String?
+    var practice: PracticeModel?
+    var emptyFilterMessage: String?
+    var modelContext: ModelContext?
+
+    init() {
+        let s = settings
+        reachability = LocalReachability(endpoint: { s.localEndpoint })
+        loadStore()
+    }
+
+    func loadStore() {
+        do {
+            store = try ProblemStore.open()
+            storeError = nil
+        } catch {
+            store = nil
+            storeError = error.localizedDescription
+        }
+    }
+
+    // MARK: shuffle
+
+    func shuffle() {
+        guard let store, let ctx = modelContext else { return }
+        let attempts = (try? ctx.fetch(FetchDescriptor<Attempt>())) ?? []
+        let seen = Set(attempts.map(\.problemID))
+        var excluding = settings.unseenOnly ? seen : []
+        if let current = practice?.problem.id { excluding.insert(current) }  // never re-serve the same one
+
+        var picked: Problem?
+        if settings.weighted {
+            // Weighted: review-due problems x3, weak topics up to x2.
+            let reviews = (try? ctx.fetch(FetchDescriptor<ReviewRecord>())) ?? []
+            let due = Set(reviews.filter { $0.due <= .now }.map(\.problemID))
+            let accuracy = topicAccuracy(attempts)
+            if let cands = try? store.candidates(settings.filter, excluding: excluding) {
+                let weights = cands.map { c -> (id: String, weight: Double) in
+                    let accs = c.topics.compactMap { accuracy[$0] }
+                    let acc = accs.isEmpty ? nil : accs.reduce(0, +) / Double(accs.count)
+                    return (c.id, WeightedPicker.weight(reviewDue: due.contains(c.id), topicAccuracy: acc))
+                }
+                var rng = SystemRandomNumberGenerator()
+                if let id = WeightedPicker().pick(weights, using: &rng) { picked = try? store.problem(id: id) }
+            }
+        } else {
+            picked = try? store.randomProblem(settings.filter, excluding: excluding)
+        }
+        guard let p = picked else {
+            emptyFilterMessage = "No problems match these filters."
+            return
+        }
+        emptyFilterMessage = nil
+        open(p)
+    }
+
+    func reviewQueue() -> [String] {
+        guard let ctx = modelContext else { return [] }
+        let now = Date.now
+        let d = FetchDescriptor<ReviewRecord>(predicate: #Predicate { $0.due <= now }, sortBy: [SortDescriptor(\.due)])
+        return ((try? ctx.fetch(d)) ?? []).map(\.problemID)
+    }
+
+    func open(id: String) {
+        if let p = try? store?.problem(id: id) { open(p) }
+    }
+
+    func open(_ p: Problem) {
+        guard let store, let ctx = modelContext else { return }
+        practice = PracticeModel(problem: p, store: store, app: self, context: ctx)
+    }
+
+    private func topicAccuracy(_ attempts: [Attempt]) -> [String: Double] {
+        var tot: [String: (Int, Int)] = [:]
+        for a in attempts {
+            for t in a.topics { tot[t, default: (0, 0)].0 += a.isCorrect ? 1 : 0; tot[t, default: (0, 0)].1 += 1 }
+        }
+        return tot.mapValues { Double($0.0) / Double(max($0.1, 1)) }
+    }
+}
+
+/// State for the problem on screen.
+@MainActor @Observable final class PracticeModel {
+    let problem: Problem
+    let solutions: [ProblemSolution]
+    let figureURL: URL?
+    let tutor: TutorSession
+    var startedAt = Date.now
+    var finishedAt: Date?
+    var answerText = ""
+    var verdict: AnswerVerdict?
+    var solutionsRevealed = false
+    var aiTab: AITab = .chat
+    private var hintsUsed = false
+    private let context: ModelContext
+
+    enum AITab: String, CaseIterable { case chat = "Chat", board = "Board" }
+
+    init(problem: Problem, store: ProblemStore, app: AppModel, context: ModelContext) {
+        self.problem = problem
+        self.context = context
+        solutions = (try? store.solutions(problemID: problem.id)) ?? []
+        figureURL = problem.figures.first.map(store.figureURL)
+        var pixelSize: CGSize?
+        var png: Data?
+        if let u = figureURL, let img = PlatformImage(contentsOfFile: u.path) {
+            pixelSize = img.size
+            png = try? Data(contentsOf: u)
+        }
+        tutor = TutorSession(problem: problem, solutions: solutions, store: store, settings: app.settings,
+                             reachability: app.reachability, figurePixelSize: pixelSize)
+        tutor.figurePNG = png
+
+        let pid = problem.id
+        let existing = try? context.fetch(FetchDescriptor<TutorThread>(predicate: #Predicate { $0.problemID == pid })).first
+        let thread = existing ?? {
+            let t = TutorThread(problemID: pid)
+            context.insert(t)
+            return t
+        }()
+        tutor.attach(thread)
+        tutor.onBoardChanged = { [weak self] _ in self?.aiTab = .board }
+    }
+
+    var elapsed: Double { (finishedAt ?? .now).timeIntervalSince(startedAt) }
+
+    func submit() {
+        let v = AnswerChecker.check(answerText, against: problem)
+        verdict = v
+        switch v {
+        case .correct:
+            finish(verdict: "correct", correct: true)
+            solutionsRevealed = true
+            tutor.solutionsRevealed = true
+        case .incorrect:
+            record(verdict: "incorrect", correct: false, final: false)
+        case .undetermined:
+            break
+        }
+    }
+
+    func revealSolutions() {
+        solutionsRevealed = true
+        tutor.solutionsRevealed = true
+        if finishedAt == nil { finish(verdict: "revealed", correct: false) }
+    }
+
+    func askAIToJudge() {
+        aiTab = .chat
+        tutor.send("Is my answer \(answerText) equivalent to the official answer? Reply with \"EQUIVALENT\" or \"NOT EQUIVALENT\" on the first line, then one sentence. Don't reveal the official answer if mine is wrong.", mode: .checkWork)
+    }
+
+    func explainSolution(_ idx: Int) {
+        aiTab = .chat
+        tutor.send("Walk me through this solution step by step.", mode: .explainSolution, solutionIndex: idx)
+    }
+
+    func noteHintUsed() { hintsUsed = true }
+
+    private func finish(verdict: String, correct: Bool) {
+        finishedAt = .now
+        record(verdict: verdict, correct: correct, final: true)
+    }
+
+    private func record(verdict: String, correct: Bool, final: Bool) {
+        let a = Attempt(problemID: problem.id, answer: answerText, verdict: verdict, seconds: elapsed,
+                        usedHints: hintsUsed || !tutor.items.isEmpty, problem: problem)
+        context.insert(a)
+        guard final else { return }
+        // Problems already in review always get rescheduled; new ones enter review
+        // only when missed, revealed, slow or hint-assisted.
+        let grade = ReviewScheduler.grade(correct: correct, usedHints: a.usedHints, seconds: elapsed, band: problem.band)
+        let pid = problem.id
+        let rec = (try? context.fetch(FetchDescriptor<ReviewRecord>(predicate: #Predicate { $0.problemID == pid })))?.first
+        let next = ReviewScheduler.next(rec?.state, grade: grade, now: .now)
+        if let rec {
+            rec.state = next
+        } else if grade == .again || grade == .hard {
+            context.insert(ReviewRecord(problemID: pid, state: next))
+        }
+    }
+}

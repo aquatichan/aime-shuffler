@@ -1,0 +1,612 @@
+[
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2011,
+  "season": null,
+  "round": "algebra",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2011/algebra-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2011/algebra-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2011,
+  "season": null,
+  "round": "geometry",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2011/geometry-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2011/geometry-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2011,
+  "season": null,
+  "round": "general",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2011/general-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2011/general-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2011,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2011/team-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2011/team-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2012,
+  "season": null,
+  "round": "algebra",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2012/algebra-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2012/algebra-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2012,
+  "season": null,
+  "round": "geometry",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2012/geometry-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2012/geometry-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2012,
+  "season": null,
+  "round": "general",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2012/general-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2012/general-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2012,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2012/team-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2012/team-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2013,
+  "season": null,
+  "round": "algebra",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2013/algebra-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2013/algebra-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2013,
+  "season": null,
+  "round": "geometry",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2013/geometry-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2013/geometry-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2013,
+  "season": null,
+  "round": "general",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2013/general-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2013/general-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2013,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2013/team-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2013/team-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2014,
+  "season": null,
+  "round": "algebra",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2014/algebra-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2014/algebra-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2014,
+  "season": null,
+  "round": "geometry",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2014/geometry-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2014/geometry-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2014,
+  "season": null,
+  "round": "general",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2014/general-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2014/general-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2014,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2014/team-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2014/team-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2018,
+  "season": null,
+  "round": "algebra",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2018/algebra-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2018/algebra-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2018,
+  "season": null,
+  "round": "discrete",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2018/discrete-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2018/discrete-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2018,
+  "season": null,
+  "round": "geometry",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2018/geometry-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2018/geometry-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2018,
+  "season": null,
+  "round": "general",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2018/general-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2018/general-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2018,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2018/team-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2018/team-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2019,
+  "season": null,
+  "round": "algebra",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2019/algebra-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2019/algebra-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2019,
+  "season": null,
+  "round": "discrete",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2019/discrete-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2019/discrete-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2019,
+  "season": null,
+  "round": "geometry",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2019/geometry-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2019/geometry-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2019,
+  "season": null,
+  "round": "general",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2019/general-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2019/general-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2019,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2019/team-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2019/team-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2020,
+  "season": null,
+  "round": "algebra",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2020/algebra-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2020/algebra-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2020,
+  "season": null,
+  "round": "discrete",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2020/discrete-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2020/discrete-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2020,
+  "season": null,
+  "round": "geometry",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2020/geometry-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2020/geometry-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2020,
+  "season": null,
+  "round": "general",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2020/general-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2020/general-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2020,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2020/team-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2020/team-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2020,
+  "season": null,
+  "round": "guts",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2020/guts-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2020/guts-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2021,
+  "season": null,
+  "round": "algebra",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2021/algebra-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2021/algebra-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2021,
+  "season": null,
+  "round": "geometry",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2021/geometry-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2021/geometry-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2021,
+  "season": null,
+  "round": "general",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2021/general-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2021/general-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2021,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2021/team-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2021/team-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2021,
+  "season": null,
+  "round": "guts",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2021/guts-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2021/guts-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2022,
+  "season": null,
+  "round": "algebra",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2022/algebra-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2022/algebra-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2022,
+  "season": null,
+  "round": "discrete",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2022/discrete-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2022/discrete-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2022,
+  "season": null,
+  "round": "geometry",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2022/geometry-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2022/geometry-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2022,
+  "season": null,
+  "round": "general",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2022/general-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2022/general-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2022,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2022/team-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2022/team-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2022,
+  "season": null,
+  "round": "guts",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2022/guts-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2022/guts-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2023,
+  "season": null,
+  "round": "algebra",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2023/algebra-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2023/algebra-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2023,
+  "season": null,
+  "round": "discrete",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2023/discrete-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2023/discrete-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2023,
+  "season": null,
+  "round": "geometry",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2023/geometry-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2023/geometry-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2023,
+  "season": null,
+  "round": "general",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2023/general-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2023/general-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2023,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2023/team-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2023/team-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2023,
+  "season": null,
+  "round": "guts",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2023/guts-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2023/guts-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2024,
+  "season": null,
+  "round": "algebra",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2024/algebra-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2024/algebra-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2024,
+  "season": null,
+  "round": "discrete",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2024/discrete-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2024/discrete-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2024,
+  "season": null,
+  "round": "geometry",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2024/geometry-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2024/geometry-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2024,
+  "season": null,
+  "round": "general",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2024/general-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2024/general-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2024,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2024/team-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2024/team-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2024,
+  "season": null,
+  "round": "guts",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2024/guts-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2024/guts-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2025,
+  "season": null,
+  "round": "algebra",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2025/algebra-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2025/algebra-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2025,
+  "season": null,
+  "round": "discrete",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2025/discrete-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2025/discrete-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2025,
+  "season": null,
+  "round": "geometry",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2025/geometry-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2025/geometry-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2025,
+  "season": null,
+  "round": "general",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2025/general-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2025/general-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2025,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2025/team-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2025/team-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "smt",
+  "contest": "SMT",
+  "year": 2025,
+  "season": null,
+  "round": "guts",
+  "problems_url": "https://www.stanfordmathtournament.org/pdfs/smt2025/guts-problems.pdf",
+  "solutions_url": "https://www.stanfordmathtournament.org/pdfs/smt2025/guts-solutions.pdf",
+  "answers_url": null
+ }
+]

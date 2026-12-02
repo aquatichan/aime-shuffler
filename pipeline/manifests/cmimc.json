@@ -1,0 +1,452 @@
+[
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2016,
+  "season": null,
+  "round": "algnt",
+  "problems_url": "https://cmimc.com/archive/cmimc2016/2016_Algebra.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2016/2016_Algebra_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2016,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://cmimc.com/archive/cmimc2016/2016_Combinatorics.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2016/2016_Combinatorics_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2016,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://cmimc.com/archive/cmimc2016/2016_Geometry.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2016/2016_Geometry_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2016,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://cmimc.com/archive/cmimc2016/2016_Team.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2016/2016_Team_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2017,
+  "season": null,
+  "round": "algnt",
+  "problems_url": "https://cmimc.com/archive/cmimc2017/2017_Algebra.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2017/2017_Algebra_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2017,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://cmimc.com/archive/cmimc2017/2017_Combinatorics.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2017/2017_Combinatorics_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2017,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://cmimc.com/archive/cmimc2017/2017_Geometry.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2017/2017_Geometry_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2017,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://cmimc.com/archive/cmimc2017/2017_Team.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2017/2017_Team_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2018,
+  "season": null,
+  "round": "algnt",
+  "problems_url": "https://cmimc.com/archive/cmimc2018/2018_Algebra.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2018/2018_Algebra_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2018,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://cmimc.com/archive/cmimc2018/2018_Combinatorics.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2018/2018_Combinatorics_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2018,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://cmimc.com/archive/cmimc2018/2018_Geometry.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2018/2018_Geometry_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2018,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://cmimc.com/archive/cmimc2018/2018_Team.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2018/2018_Team_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2019,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://cmimc.com/archive/cmimc2019/2019_GEO.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2019/2019_GEO_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2019,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://cmimc.com/archive/cmimc2019/2019_Team.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2019/2019_Team_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2020,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://cmimc.com/archive/cmimc2020/2020_GEO.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2020/2020_GEO_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2020,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://cmimc.com/archive/cmimc2020/2020_Team.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2020/2020_Team_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2021,
+  "season": null,
+  "round": "algnt",
+  "problems_url": "https://cmimc.com/archive/cmimc2021/2021_AlgNT_D1.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2021/2021_AlgNT_D1_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2021,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://cmimc.com/archive/cmimc2021/2021_ComboCS_D1.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2021/2021_ComboCS_D1_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2021,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://cmimc.com/archive/cmimc2021/2021_Geo_D1.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2021/2021_Geo_D1_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2021,
+  "season": null,
+  "round": "algnt",
+  "problems_url": "https://cmimc.com/archive/cmimc2021/2021_AlgNT_D2.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2021/2021_AlgNT_D2_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2021,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://cmimc.com/archive/cmimc2021/2021_ComboCS_D2.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2021/2021_ComboCS_D2_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2021,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://cmimc.com/archive/cmimc2021/2021_Geo_D2.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2021/2021_Geo_D2_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2021,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://cmimc.com/archive/cmimc2021/2021_Team.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2021/2021_Team_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2022,
+  "season": null,
+  "round": "algnt",
+  "problems_url": "https://cmimc.com/archive/cmimc2022/2022_AlgNT_D1.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2022/2022_AlgNT_D1_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2022,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://cmimc.com/archive/cmimc2022/2022_ComboCS_D1.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2022/2022_ComboCS_D1_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2022,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://cmimc.com/archive/cmimc2022/2022_Geo_D1.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2022/2022_Geo_D1_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2022,
+  "season": null,
+  "round": "algnt",
+  "problems_url": "https://cmimc.com/archive/cmimc2022/2022_AlgNT_D2.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2022/2022_AlgNT_D2_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2022,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://cmimc.com/archive/cmimc2022/2022_ComboCS_D2.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2022/2022_ComboCS_D2_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2022,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://cmimc.com/archive/cmimc2022/2022_Geo_D2.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2022/2022_Geo_D2_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2022,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://cmimc.com/archive/cmimc2022/2022_Team.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2022/2022_Team_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2023,
+  "season": null,
+  "round": "algnt",
+  "problems_url": "https://cmimc.com/archive/cmimc2023/2023_ALGNT.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2023/2023_ALGNT_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2023,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://cmimc.com/archive/cmimc2023/2023_GEO.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2023/2023_GEO_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2023,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://cmimc.com/archive/cmimc2023/2023_TEAM.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2023/2023_TEAM_S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2024,
+  "season": null,
+  "round": "algnt",
+  "problems_url": "https://cmimc.com/archive/cmimc2024/CMIMC_2024_ALG-NT.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2024/CMIMC_2024_AlgNT_Solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2024,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://cmimc.com/archive/cmimc2024/CMIMC_2024_COMBO-CS.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2024/CMIMC_2024_Combo_Solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2024,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://cmimc.com/archive/cmimc2024/CMIMC_2024_GEO.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2024/CMIMC_2024_Geo_Solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2024,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://cmimc.com/archive/cmimc2024/CMIMC_2024_TEAM.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2024/CMIMC_2024_Team_Solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2025,
+  "season": null,
+  "round": "algnt",
+  "problems_url": "https://cmimc.com/archive/cmimc2025/algnt_problems.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2025/algnt_sol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2025,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://cmimc.com/archive/cmimc2025/combo_problems.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2025/combo_sol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2025,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://cmimc.com/archive/cmimc2025/geo_problems.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2025/geo_sol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2025,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://cmimc.com/archive/cmimc2025/team_problems.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2025/team_sol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2026,
+  "season": null,
+  "round": "algnt",
+  "problems_url": "https://cmimc.com/archive/cmimc2026/algnt_problems.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2026/algnt_sol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2026,
+  "season": null,
+  "round": "combo",
+  "problems_url": "https://cmimc.com/archive/cmimc2026/combo_problems.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2026/combo_sol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2026,
+  "season": null,
+  "round": "geo",
+  "problems_url": "https://cmimc.com/archive/cmimc2026/geo_problems.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2026/geo_sol.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "cmimc",
+  "contest": "CMIMC",
+  "year": 2026,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://cmimc.com/archive/cmimc2026/team_problems.pdf",
+  "solutions_url": "https://cmimc.com/archive/cmimc2026/team_sol.pdf",
+  "answers_url": null
+ }
+]

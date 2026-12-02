@@ -1,0 +1,652 @@
+[
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2012,
+  "season": null,
+  "round": "individual",
+  "problems_url": "https://berkeley.mt/archives/bmt-2012/IS2012.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2012/IS2012S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2012,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://berkeley.mt/archives/bmt-2012/TS2012.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2012/TS2012S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2013,
+  "season": null,
+  "round": "algebra",
+  "problems_url": "https://berkeley.mt/archives/bmt-2013/AnaS2013.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2013/AnaS2013S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2013,
+  "season": null,
+  "round": "discrete",
+  "problems_url": "https://berkeley.mt/archives/bmt-2013/DisS2013.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2013/DisS2013S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2013,
+  "season": null,
+  "round": "geometry",
+  "problems_url": "https://berkeley.mt/archives/bmt-2013/GeoS2013.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2013/GeoS2013S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2013,
+  "season": null,
+  "round": "individual",
+  "problems_url": "https://berkeley.mt/archives/bmt-2013/IS2013.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2013/IS2013S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2013,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://berkeley.mt/archives/bmt-2013/TS2013.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2013/TS2013S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2014,
+  "season": null,
+  "round": "algebra",
+  "problems_url": "https://berkeley.mt/archives/bmt-2014/AnaS2014.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2014/AnaS2014A.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2014,
+  "season": null,
+  "round": "geometry",
+  "problems_url": "https://berkeley.mt/archives/bmt-2014/GeoS2014.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2014/GeoS2014A.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2014,
+  "season": null,
+  "round": "individual",
+  "problems_url": "https://berkeley.mt/archives/bmt-2014/IS2014.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2014/IS2014A.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2014,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://berkeley.mt/archives/bmt-2014/TS2014.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2014/TS2014A.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2015,
+  "season": null,
+  "round": "algebra",
+  "problems_url": "https://berkeley.mt/archives/bmt-2015/AnaS2015.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2015/AnaS2015S.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2015,
+  "season": null,
+  "round": "geometry",
+  "problems_url": "https://berkeley.mt/archives/bmt-2015/GeoS2015.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2015/GeoS2015A.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2015,
+  "season": null,
+  "round": "individual",
+  "problems_url": "https://berkeley.mt/archives/bmt-2015/IS2015.pdf",
+  "solutions_url": null,
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2015,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://berkeley.mt/archives/bmt-2015/TS2015.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2015/TS2015A.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2016,
+  "season": null,
+  "round": "algebra",
+  "problems_url": "https://berkeley.mt/archives/bmt-2016/AnaS2016.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2016/AnaS2016A.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2016,
+  "season": null,
+  "round": "discrete",
+  "problems_url": "https://berkeley.mt/archives/bmt-2016/DisS2016.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2016/DisS2016A.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2016,
+  "season": null,
+  "round": "geometry",
+  "problems_url": "https://berkeley.mt/archives/bmt-2016/GeoS2016.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2016/GeoS2016A.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2016,
+  "season": null,
+  "round": "individual",
+  "problems_url": "https://berkeley.mt/archives/bmt-2016/IS2016.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2016/IS2016A.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2016,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://berkeley.mt/archives/bmt-2016/TS2016.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2016/TS2016A.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2017,
+  "season": null,
+  "round": "algebra",
+  "problems_url": "https://berkeley.mt/archives/bmt-2017/AnaS2017.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2017/AnaS2017A.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2017,
+  "season": null,
+  "round": "discrete",
+  "problems_url": "https://berkeley.mt/archives/bmt-2017/DisS2017.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2017/DisS2017A.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2017,
+  "season": null,
+  "round": "geometry",
+  "problems_url": "https://berkeley.mt/archives/bmt-2017/GeoS2017A.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2017/GeoS2017A.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2017,
+  "season": null,
+  "round": "individual",
+  "problems_url": "https://berkeley.mt/archives/bmt-2017/IS2017.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2017/IS2017A.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2017,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://berkeley.mt/archives/bmt-2017/TS2017.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2017/TS2017A.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2018,
+  "season": null,
+  "round": "algebra",
+  "problems_url": "https://berkeley.mt/archives/bmt-2018/ALSP18.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2018/ALSP18A.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2018,
+  "season": null,
+  "round": "discrete",
+  "problems_url": "https://berkeley.mt/archives/bmt-2018/COSP18.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2018/COSP18A.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2018,
+  "season": null,
+  "round": "geometry",
+  "problems_url": "https://berkeley.mt/archives/bmt-2018/GEOSP18.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2018/GEOSP18A.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2018,
+  "season": null,
+  "round": "nt",
+  "problems_url": "https://berkeley.mt/archives/bmt-2018/NTSP18.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2018/NTSP18A.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2018,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://berkeley.mt/archives/bmt-2018/TESP18.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2018/TESP18A.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2019,
+  "season": null,
+  "round": "individual",
+  "problems_url": "https://berkeley.mt/archives/bmt-2019/individual-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2019/individual-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2019,
+  "season": null,
+  "round": "algebra",
+  "problems_url": "https://berkeley.mt/archives/bmt-2019/algebra-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2019/algebra-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2019,
+  "season": null,
+  "round": "discrete",
+  "problems_url": "https://berkeley.mt/archives/bmt-2019/discrete-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2019/discrete-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2019,
+  "season": null,
+  "round": "geometry",
+  "problems_url": "https://berkeley.mt/archives/bmt-2019/geometry-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2019/geometry-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2019,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://berkeley.mt/archives/bmt-2019/team-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2019/team-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2020,
+  "season": null,
+  "round": "individual",
+  "problems_url": "https://berkeley.mt/archives/bmt-2020/individual-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2020/individual-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2020,
+  "season": null,
+  "round": "algebra",
+  "problems_url": "https://berkeley.mt/archives/bmt-2020/algebra-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2020/algebra-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2020,
+  "season": null,
+  "round": "discrete",
+  "problems_url": "https://berkeley.mt/archives/bmt-2020/discrete-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2020/discrete-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2020,
+  "season": null,
+  "round": "geometry",
+  "problems_url": "https://berkeley.mt/archives/bmt-2020/geometry-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2020/geometry-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2020,
+  "season": null,
+  "round": "team",
+  "problems_url": "https://berkeley.mt/archives/bmt-2020/team-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2020/team-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2021,
+  "season": null,
+  "round": "general",
+  "problems_url": "https://berkeley.mt/archives/bmt-2021/general-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2021/general-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2021,
+  "season": null,
+  "round": "algebra",
+  "problems_url": "https://berkeley.mt/archives/bmt-2021/algebra-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2021/algebra-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2021,
+  "season": null,
+  "round": "discrete",
+  "problems_url": "https://berkeley.mt/archives/bmt-2021/discrete-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2021/discrete-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2021,
+  "season": null,
+  "round": "geometry",
+  "problems_url": "https://berkeley.mt/archives/bmt-2021/geometry-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2021/geometry-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2021,
+  "season": null,
+  "round": "guts",
+  "problems_url": "https://berkeley.mt/archives/bmt-2021/guts-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2021/guts-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2022,
+  "season": null,
+  "round": "general",
+  "problems_url": "https://berkeley.mt/archives/bmt-2022/general-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2022/general-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2022,
+  "season": null,
+  "round": "algebra",
+  "problems_url": "https://berkeley.mt/archives/bmt-2022/algebra-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2022/algebra-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2022,
+  "season": null,
+  "round": "discrete",
+  "problems_url": "https://berkeley.mt/archives/bmt-2022/discrete-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2022/discrete-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2022,
+  "season": null,
+  "round": "geometry",
+  "problems_url": "https://berkeley.mt/archives/bmt-2022/geometry-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2022/geometry-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2022,
+  "season": null,
+  "round": "guts",
+  "problems_url": "https://berkeley.mt/archives/bmt-2022/guts-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2022/guts-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2023,
+  "season": null,
+  "round": "general",
+  "problems_url": "https://berkeley.mt/archives/bmt-2023/general-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2023/general-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2023,
+  "season": null,
+  "round": "algebra",
+  "problems_url": "https://berkeley.mt/archives/bmt-2023/algebra-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2023/algebra-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2023,
+  "season": null,
+  "round": "discrete",
+  "problems_url": "https://berkeley.mt/archives/bmt-2023/discrete-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2023/discrete-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2023,
+  "season": null,
+  "round": "geometry",
+  "problems_url": "https://berkeley.mt/archives/bmt-2023/geometry-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2023/geometry-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2023,
+  "season": null,
+  "round": "guts",
+  "problems_url": "https://berkeley.mt/archives/bmt-2023/guts-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2023/guts-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2024,
+  "season": null,
+  "round": "general",
+  "problems_url": "https://berkeley.mt/archives/bmt-2024/general-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2024/general-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2024,
+  "season": null,
+  "round": "algebra",
+  "problems_url": "https://berkeley.mt/archives/bmt-2024/algebra-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2024/algebra-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2024,
+  "season": null,
+  "round": "discrete",
+  "problems_url": "https://berkeley.mt/archives/bmt-2024/discrete-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2024/discrete-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2024,
+  "season": null,
+  "round": "geometry",
+  "problems_url": "https://berkeley.mt/archives/bmt-2024/geometry-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2024/geometry-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2024,
+  "season": null,
+  "round": "guts",
+  "problems_url": "https://berkeley.mt/archives/bmt-2024/guts-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2024/guts-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2025,
+  "season": null,
+  "round": "general",
+  "problems_url": "https://berkeley.mt/archives/bmt-2025/general-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2025/general-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2025,
+  "season": null,
+  "round": "algebra",
+  "problems_url": "https://berkeley.mt/archives/bmt-2025/algebra-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2025/algebra-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2025,
+  "season": null,
+  "round": "discrete",
+  "problems_url": "https://berkeley.mt/archives/bmt-2025/discrete-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2025/discrete-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2025,
+  "season": null,
+  "round": "geometry",
+  "problems_url": "https://berkeley.mt/archives/bmt-2025/geometry-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2025/geometry-solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "bmt",
+  "contest": "BMT",
+  "year": 2025,
+  "season": null,
+  "round": "guts",
+  "problems_url": "https://berkeley.mt/archives/bmt-2025/guts-problems.pdf",
+  "solutions_url": "https://berkeley.mt/archives/bmt-2025/guts-solutions.pdf",
+  "answers_url": null
+ }
+]

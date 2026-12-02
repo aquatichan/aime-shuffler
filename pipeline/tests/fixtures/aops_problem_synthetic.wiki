@@ -1,0 +1,24 @@
+==Problem==
+Let <math>N</math> be the number of ordered pairs <math>(a,b)</math> of positive integers with <math>a+b=20</math>. Find <math>N</math>.
+[asy]
+draw((0,0)--(1,0)--(0,1)--cycle);
+[/asy]
+
+== Solution 1 ==
+For each <math>a</math> from <math>1</math> to <math>19</math> there is exactly one <math>b</math>, so <math>N = \boxed{019}</math>.
+
+~alice
+~bob
+
+==Solution 2 (Stars and bars)==
+By [[stars and bars|stars and bars]] the count is <cmath>\binom{19}{1} = 19.</cmath>
+
+=== Note ===
+This also works for any '''positive''' total.
+
+==Video Solution==
+https://youtu.be/example
+
+== See also ==
+{{AIME box|year=2099|n=I|num-b=6|num-a=8}}
+{{MAA Notice}}

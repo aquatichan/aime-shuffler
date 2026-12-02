@@ -1,0 +1,101 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="stylesheet" href="vendor/katex.min.css">
+<script src="vendor/katex.min.js"></script>
+<script src="vendor/auto-render.min.js"></script>
+<script src="vendor/markdown-it.min.js"></script>
+<style>
+  :root {
+    --fg: #1d1d1f; --muted: #6e6e73; --bg: transparent; --card: #f2f2f7; --accent: #0a84ff;
+    --user: #e8f0fe; --notice: #fff4e0; --border: #d2d2d7;
+    font-size: var(--base-size, 17px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg: #f5f5f7; --muted: #a1a1a6; --card: #1c1c1e; --user: #1f2a3d; --notice: #3a2e14; --border: #3a3a3c; }
+  }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+    font-family: -apple-system, system-ui, sans-serif; line-height: 1.5; -webkit-text-size-adjust: 100%; }
+  #root { padding: 2px 2px 8px; overflow-wrap: anywhere; }
+  p { margin: 0 0 0.6em; }
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  pre { background: var(--card); padding: 8px; border-radius: 8px; overflow-x: auto; font-size: 0.85em; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 0.9em; }
+  img { max-width: 100%; }
+  a { color: var(--accent); }
+  .msg { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; }
+  .msg.user { background: var(--user); margin-left: 15%; }
+  .msg.assistant { background: transparent; padding-left: 0; padding-right: 0; }
+  .msg.notice { background: var(--notice); font-size: 0.9em; }
+  .msg.tool { color: var(--muted); font-size: 0.85em; }
+  .meta { color: var(--muted); font-size: 0.75em; margin-bottom: 4px; }
+  details.thinking { color: var(--muted); font-size: 0.85em; margin-bottom: 6px; }
+  details.thinking summary { cursor: pointer; }
+  .boardlink { display: inline-block; margin-top: 4px; font-size: 0.85em; padding: 3px 10px;
+    border: 1px solid var(--border); border-radius: 999px; text-decoration: none; }
+  .cursor::after { content: "▍"; color: var(--muted); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  // Protect math from markdown-it: swap $..$ / $$..$$ / \(..\) / \[..\] for placeholders,
+  // render markdown, then put the math back and let KaTeX render it.
+  const md = window.markdownit({ html: false, linkify: true, breaks: false });
+  function renderMarkdown(src) {
+    const stash = [];
+    const keep = (m) => { stash.push(m); return "@@MATH" + (stash.length - 1) + "@@"; };
+    let s = (src || "")
+      .replace(/\[asy\][\s\S]*?\[\/asy\]/gi, "")              // figures are shown natively
+      .replace(/\\begin\{tikzpicture\}[\s\S]*?\\end\{tikzpicture\}/g, "")
+      .replace(/\$\$[\s\S]+?\$\$/g, keep)
+      .replace(/\\\[[\s\S]+?\\\]/g, keep)
+      .replace(/\\\([\s\S]+?\\\)/g, keep)
+      .replace(/(^|[^\\])\$((?:\\\$|[^$\n])+?)\$/g, (m, pre, body) => pre + keep("$" + body + "$"));
+    let html = md.render(s);
+    html = html.replace(/@@MATH(\d+)@@/g, (m, i) => escapeHTML(stash[+i]));
+    return html;
+  }
+  function escapeHTML(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function typeset(el) {
+    renderMathInElement(el, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true }, { left: "\\[", right: "\\]", display: true },
+        { left: "$", right: "$", display: false }, { left: "\\(", right: "\\)", display: false },
+      ],
+      throwOnError: false, strict: "ignore",
+      macros: { "\\textdollar": "\\$", "\\qquad": "\\quad\\quad" },
+    });
+  }
+  function postHeight() {
+    const h = Math.ceil(document.getElementById("root").getBoundingClientRect().height);
+    window.webkit?.messageHandlers?.height?.postMessage(h);
+  }
+  new ResizeObserver(postHeight).observe(document.getElementById("root"));
+
+  // payload: {kind:"doc", markdown} | {kind:"chat", items:[{role,text,thinking,model,board,streaming}]}
+  window.render = function (payload) {
+    const root = document.getElementById("root");
+    if (payload.kind === "doc") {
+      root.innerHTML = renderMarkdown(payload.markdown);
+    } else {
+      root.innerHTML = payload.items.map((it, i) => {
+        let inner = "";
+        if (it.model) inner += `<div class="meta">${escapeHTML(it.model)}</div>`;
+        if (it.thinking) inner += `<details class="thinking"><summary>Thinking</summary>${renderMarkdown(it.thinking)}</details>`;
+        inner += `<div class="${it.streaming ? "cursor" : ""}">${renderMarkdown(it.text)}</div>`;
+        if (it.board) inner += `<a class="boardlink" href="aime://board/${i}">Show on board</a>`;
+        return `<div class="msg ${it.role}">${inner}</div>`;
+      }).join("");
+    }
+    typeset(root);
+    postHeight();
+    if (payload.kind === "chat" && payload.scrollToEnd) window.scrollTo(0, document.body.scrollHeight);
+  };
+  window.webkit?.messageHandlers?.ready?.postMessage(true);
+</script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+"""Merge work/*.jsonl into dist/problems-<version>.sqlite (+ dist/assets/).
+
+Merge rules for the same id:
+- AoPS beats the HF seed (it has solutions); a different answer between the two
+  is recorded in the report and flags the item `answer_mismatch`.
+- Otherwise the record with more solutions wins.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import sqlite3
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+
+from ..enrich import difficulty
+from ..model import Item, read_jsonl
+
+SCHEMA_VERSION = 1
+
+DDL = """
+CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE problem(
+  id TEXT PRIMARY KEY,
+  source TEXT NOT NULL,
+  contest TEXT NOT NULL,
+  year INTEGER NOT NULL,
+  season TEXT,
+  round TEXT,
+  number INTEGER NOT NULL,
+  statement TEXT NOT NULL,
+  answer TEXT,
+  answer_format TEXT,
+  choices TEXT NOT NULL DEFAULT '{}',
+  difficulty REAL,
+  band TEXT,
+  confidence REAL NOT NULL,
+  topics TEXT NOT NULL DEFAULT '[]',
+  asy TEXT NOT NULL DEFAULT '[]',
+  figures TEXT NOT NULL DEFAULT '[]',
+  source_url TEXT,
+  attribution TEXT,
+  flags TEXT NOT NULL DEFAULT '[]',
+  rand INTEGER NOT NULL
+);
+CREATE INDEX problem_filter ON problem(band, source, year);
+CREATE INDEX problem_rand ON problem(rand);
+CREATE TABLE solution(
+  problem_id TEXT NOT NULL REFERENCES problem(id),
+  idx INTEGER NOT NULL,
+  body TEXT NOT NULL,
+  author TEXT,
+  source_url TEXT,
+  PRIMARY KEY(problem_id, idx)
+);
+CREATE VIRTUAL TABLE problem_fts USING fts5(id UNINDEXED, statement, solutions, tokenize='porter unicode61');
+"""
+
+
+def merge(paths: list[Path]) -> tuple[list[Item], list[str]]:
+    by_id: dict[str, Item] = {}
+    report: list[str] = []
+    # Load HF first so AoPS / tournament records replace it.
+    order = sorted(paths, key=lambda p: (p.stem != "hf", p.name))
+    for p in order:
+        for it in read_jsonl(p):
+            old = by_id.get(it.id)
+            if old is None:
+                by_id[it.id] = it
+                continue
+            a_old, a_new = (old.answer or "").lstrip("0"), (it.answer or "").lstrip("0")
+            if a_old and a_new and a_old != a_new and it.answer_format != "choice":
+                report.append(f"answer mismatch {it.id}: {old.source}={old.answer} {it.source}={it.answer}")
+                it.flags.append("answer_mismatch")
+            if old.source == "hf" or len(it.solutions) >= len(old.solutions):
+                if not it.answer and old.answer:
+                    it.answer, it.answer_format = old.answer, old.answer_format
+                by_id[it.id] = it
+    return list(by_id.values()), report
+
+
+def validate(items: list[Item]) -> list[str]:
+    out = []
+    aime = Counter((i.year, i.season) for i in items if i.contest == "AIME")
+    for (y, s), n in sorted(aime.items(), key=lambda kv: (kv[0][0], kv[0][1] or "")):
+        if n != 15:
+            out.append(f"AIME {y} {s or ''}: {n}/15 problems")
+    for i in items:
+        if i.contest == "AIME" and i.answer_format not in ("integer_0_999", None):
+            out.append(f"{i.id}: AIME answer not 0-999 ({i.answer})")
+        if not i.answer:
+            out.append(f"{i.id}: no answer")
+    return out
+
+
+def build(paths: list[Path], dist: Path) -> Path:
+    items, report = merge(paths)
+    kept = difficulty.apply(items)
+    report += validate(kept)
+
+    version = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M")
+    dist.mkdir(parents=True, exist_ok=True)
+    out = dist / f"problems-{version}.sqlite"
+    con = sqlite3.connect(out)
+    con.executescript(DDL)
+
+    import random
+
+    rng = random.Random(version)
+    work = paths[0].parent if paths else Path(".")
+    (dist / "assets").mkdir(exist_ok=True)
+    for it in sorted(kept, key=lambda i: i.id):
+        for rel in it.figures:
+            src = work / rel
+            if src.exists():
+                shutil.copy2(src, dist / rel)
+        con.execute(
+            "INSERT INTO problem VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (
+                it.id, it.source, it.contest, it.year, it.season, it.round, it.number,
+                it.statement, it.answer, it.answer_format, json.dumps(it.choices),
+                it.difficulty, it.band, it.confidence, json.dumps(it.topics),
+                json.dumps(it.asy), json.dumps(it.figures), it.source_url, it.attribution,
+                json.dumps(it.flags), rng.getrandbits(62),
+            ),
+        )
+        for k, s in enumerate(it.solutions):
+            con.execute(
+                "INSERT INTO solution VALUES (?,?,?,?,?)", (it.id, k, s.body, s.author, s.source_url)
+            )
+        con.execute(
+            "INSERT INTO problem_fts VALUES (?,?,?)",
+            (it.id, it.statement, "\n\n".join(s.body for s in it.solutions)),
+        )
+
+    counts = {
+        "total": len(kept),
+        "by_source": Counter(i.source for i in kept),
+        "by_contest": Counter(i.contest for i in kept),
+        "by_band": Counter(i.band for i in kept),
+        "with_solutions": sum(1 for i in kept if i.solutions),
+        "dropped": len(items) - len(kept),
+    }
+    meta = {
+        "schema_version": str(SCHEMA_VERSION),
+        "version": version,
+        "built_at": datetime.now(timezone.utc).isoformat(),
+        "counts": json.dumps(counts),
+    }
+    con.executemany("INSERT INTO meta VALUES (?,?)", meta.items())
+    con.commit()
+    con.execute("VACUUM")
+    con.close()
+
+    latest = dist / "problems.sqlite"
+    shutil.copy2(out, latest)
+    (dist / f"report-{version}.txt").write_text("\n".join(report) + "\n")
+    print(json.dumps(counts, indent=1, default=dict))
+    print(f"{len(report)} report lines -> dist/report-{version}.txt")
+    return out

@@ -1,0 +1,2032 @@
+[
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 1998,
+  "season": "feb",
+  "round": "alg",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/1998/feb/alg/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/1998/feb/alg/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 1998,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/1998/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/1998/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 1998,
+  "season": "feb",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/1998/feb/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/1998/feb/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 1999,
+  "season": "feb",
+  "round": "alg",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/1999/feb/alg/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/1999/feb/alg/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 1999,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/1999/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/1999/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 1999,
+  "season": "feb",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/1999/feb/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/1999/feb/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2000,
+  "season": "feb",
+  "round": "alg",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2000/feb/alg/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2000/feb/alg/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2000,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2000/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2000/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2000,
+  "season": "feb",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2000/feb/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2000/feb/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2000,
+  "season": "feb",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2000/feb/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2000/feb/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2001,
+  "season": "feb",
+  "round": "alg",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2001/feb/alg/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2001/feb/alg/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2001,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2001/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2001/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2001,
+  "season": "feb",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2001/feb/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2001/feb/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2001,
+  "season": "feb",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2001/feb/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2001/feb/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2002,
+  "season": "feb",
+  "round": "alg",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2002/feb/alg/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2002/feb/alg/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2002,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2002/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2002/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2002,
+  "season": "feb",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2002/feb/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2002/feb/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2002,
+  "season": "feb",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2002/feb/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2002/feb/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2003,
+  "season": "feb",
+  "round": "alg",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2003/feb/alg/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2003/feb/alg/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2003,
+  "season": "feb",
+  "round": "comb",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2003/feb/comb/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2003/feb/comb/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2003,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2003/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2003/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2003,
+  "season": "feb",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2003/feb/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2003/feb/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2003,
+  "season": "feb",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2003/feb/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2003/feb/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2004,
+  "season": "feb",
+  "round": "alg",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2004/feb/alg/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2004/feb/alg/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2004,
+  "season": "feb",
+  "round": "comb",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2004/feb/comb/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2004/feb/comb/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2004,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2004/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2004/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2004,
+  "season": "feb",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2004/feb/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2004/feb/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2004,
+  "season": "feb",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2004/feb/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2004/feb/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2005,
+  "season": "feb",
+  "round": "alg",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2005/feb/alg/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2005/feb/alg/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2005,
+  "season": "feb",
+  "round": "comb",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2005/feb/comb/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2005/feb/comb/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2005,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2005/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2005/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2005,
+  "season": "feb",
+  "round": "team1",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2005/feb/team1/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2005/feb/team1/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2005,
+  "season": "feb",
+  "round": "team2",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2005/feb/team2/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2005/feb/team2/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2005,
+  "season": "feb",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2005/feb/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2005/feb/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2006,
+  "season": "feb",
+  "round": "alg",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2006/feb/alg/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2006/feb/alg/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2006,
+  "season": "feb",
+  "round": "comb",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2006/feb/comb/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2006/feb/comb/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2006,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2006/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2006/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2006,
+  "season": "feb",
+  "round": "team1",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2006/feb/team1/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2006/feb/team1/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2006,
+  "season": "feb",
+  "round": "team2",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2006/feb/team2/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2006/feb/team2/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2006,
+  "season": "feb",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2006/feb/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2006/feb/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2007,
+  "season": "feb",
+  "round": "alg",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2007/feb/alg/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2007/feb/alg/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2007,
+  "season": "feb",
+  "round": "comb",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2007/feb/comb/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2007/feb/comb/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2007,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2007/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2007/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2007,
+  "season": "feb",
+  "round": "team1",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2007/feb/team1/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2007/feb/team1/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2007,
+  "season": "feb",
+  "round": "team2",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2007/feb/team2/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2007/feb/team2/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2007,
+  "season": "feb",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2007/feb/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2007/feb/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2008,
+  "season": "feb",
+  "round": "alg",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2008/feb/alg/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2008/feb/alg/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2008,
+  "season": "feb",
+  "round": "comb",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2008/feb/comb/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2008/feb/comb/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2008,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2008/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2008/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2008,
+  "season": "feb",
+  "round": "team1",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2008/feb/team1/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2008/feb/team1/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2008,
+  "season": "feb",
+  "round": "team2",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2008/feb/team2/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2008/feb/team2/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2008,
+  "season": "feb",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2008/feb/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2008/feb/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2008,
+  "season": "nov",
+  "round": "gen1",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2008/nov/gen1/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2008/nov/gen1/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2008,
+  "season": "nov",
+  "round": "gen2",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2008/nov/gen2/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2008/nov/gen2/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2008,
+  "season": "nov",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2008/nov/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2008/nov/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2008,
+  "season": "nov",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2008/nov/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2008/nov/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2009,
+  "season": "feb",
+  "round": "alg",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2009/feb/alg/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2009/feb/alg/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2009,
+  "season": "feb",
+  "round": "comb",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2009/feb/comb/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2009/feb/comb/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2009,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2009/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2009/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2009,
+  "season": "feb",
+  "round": "team1",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2009/feb/team1/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2009/feb/team1/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2009,
+  "season": "feb",
+  "round": "team2",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2009/feb/team2/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2009/feb/team2/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2009,
+  "season": "feb",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2009/feb/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2009/feb/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2009,
+  "season": "nov",
+  "round": "gen1",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2009/nov/gen1/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2009/nov/gen1/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2009,
+  "season": "nov",
+  "round": "gen2",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2009/nov/gen2/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2009/nov/gen2/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2009,
+  "season": "nov",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2009/nov/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2009/nov/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2009,
+  "season": "nov",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2009/nov/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2009/nov/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2010,
+  "season": "feb",
+  "round": "alg",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2010/feb/alg/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2010/feb/alg/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2010,
+  "season": "feb",
+  "round": "comb",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2010/feb/comb/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2010/feb/comb/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2010,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2010/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2010/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2010,
+  "season": "feb",
+  "round": "team1",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2010/feb/team1/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2010/feb/team1/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2010,
+  "season": "feb",
+  "round": "team2",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2010/feb/team2/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2010/feb/team2/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2010,
+  "season": "feb",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2010/feb/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2010/feb/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2010,
+  "season": "nov",
+  "round": "gen1",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2010/nov/gen1/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2010/nov/gen1/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2010,
+  "season": "nov",
+  "round": "gen2",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2010/nov/gen2/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2010/nov/gen2/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2010,
+  "season": "nov",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2010/nov/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2010/nov/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2010,
+  "season": "nov",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2010/nov/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2010/nov/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2011,
+  "season": "feb",
+  "round": "team1",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2011/feb/team1/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2011/feb/team1/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2011,
+  "season": "feb",
+  "round": "team2",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2011/feb/team2/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2011/feb/team2/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2011,
+  "season": "feb",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2011/feb/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2011/feb/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2011,
+  "season": "nov",
+  "round": "gen",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2011/nov/gen/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2011/nov/gen/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2011,
+  "season": "nov",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2011/nov/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2011/nov/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2011,
+  "season": "nov",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2011/nov/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2011/nov/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2012,
+  "season": "feb",
+  "round": "alg",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2012/feb/alg/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2012/feb/alg/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2012,
+  "season": "feb",
+  "round": "comb",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2012/feb/comb/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2012/feb/comb/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2012,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2012/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2012/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2012,
+  "season": "feb",
+  "round": "team1",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2012/feb/team1/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2012/feb/team1/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2012,
+  "season": "feb",
+  "round": "team2",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2012/feb/team2/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2012/feb/team2/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2012,
+  "season": "feb",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2012/feb/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2012/feb/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2012,
+  "season": "nov",
+  "round": "gen",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2012/nov/gen/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2012/nov/gen/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2012,
+  "season": "nov",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2012/nov/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2012/nov/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2012,
+  "season": "nov",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2012/nov/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2012/nov/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2013,
+  "season": "feb",
+  "round": "alg",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2013/feb/alg/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2013/feb/alg/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2013,
+  "season": "feb",
+  "round": "comb",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2013/feb/comb/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2013/feb/comb/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2013,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2013/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2013/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2013,
+  "season": "feb",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2013/feb/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2013/feb/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2013,
+  "season": "feb",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2013/feb/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2013/feb/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2013,
+  "season": "nov",
+  "round": "gen",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2013/nov/gen/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2013/nov/gen/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2013,
+  "season": "nov",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2013/nov/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2013/nov/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2013,
+  "season": "nov",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2013/nov/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2013/nov/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2014,
+  "season": "feb",
+  "round": "alg",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2014/feb/alg/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2014/feb/alg/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2014,
+  "season": "feb",
+  "round": "comb",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2014/feb/comb/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2014/feb/comb/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2014,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2014/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2014/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2014,
+  "season": "feb",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2014/feb/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2014/feb/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2014,
+  "season": "feb",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2014/feb/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2014/feb/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2014,
+  "season": "nov",
+  "round": "gen",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2014/nov/gen/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2014/nov/gen/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2014,
+  "season": "nov",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2014/nov/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2014/nov/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2014,
+  "season": "nov",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2014/nov/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2014/nov/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2015,
+  "season": "feb",
+  "round": "alg",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2015/feb/alg/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2015/feb/alg/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2015,
+  "season": "feb",
+  "round": "comb",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2015/feb/comb/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2015/feb/comb/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2015,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2015/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2015/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2015,
+  "season": "feb",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2015/feb/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2015/feb/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2015,
+  "season": "feb",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2015/feb/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2015/feb/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2015,
+  "season": "nov",
+  "round": "gen",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2015/nov/gen/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2015/nov/gen/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2015,
+  "season": "nov",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2015/nov/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2015/nov/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2015,
+  "season": "nov",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2015/nov/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2015/nov/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2016,
+  "season": "feb",
+  "round": "alg",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2016/feb/alg/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2016/feb/alg/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2016,
+  "season": "feb",
+  "round": "comb",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2016/feb/comb/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2016/feb/comb/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2016,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2016/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2016/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2016,
+  "season": "feb",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2016/feb/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2016/feb/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2016,
+  "season": "feb",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2016/feb/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2016/feb/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2016,
+  "season": "nov",
+  "round": "gen",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2016/nov/gen/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2016/nov/gen/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2016,
+  "season": "nov",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2016/nov/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2016/nov/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2016,
+  "season": "nov",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2016/nov/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2016/nov/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2017,
+  "season": "feb",
+  "round": "algnt",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2017/feb/algnt/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2017/feb/algnt/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2017,
+  "season": "feb",
+  "round": "comb",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2017/feb/comb/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2017/feb/comb/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2017,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2017/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2017/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2017,
+  "season": "feb",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2017/feb/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2017/feb/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2017,
+  "season": "feb",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2017/feb/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2017/feb/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2017,
+  "season": "nov",
+  "round": "gen",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2017/nov/gen/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2017/nov/gen/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2017,
+  "season": "nov",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2017/nov/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2017/nov/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2017,
+  "season": "nov",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2017/nov/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2017/nov/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2018,
+  "season": "feb",
+  "round": "algnt",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2018/feb/algnt/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2018/feb/algnt/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2018,
+  "season": "feb",
+  "round": "comb",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2018/feb/comb/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2018/feb/comb/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2018,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2018/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2018/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2018,
+  "season": "feb",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2018/feb/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2018/feb/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2018,
+  "season": "feb",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2018/feb/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2018/feb/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2018,
+  "season": "nov",
+  "round": "gen",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2018/nov/gen/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2018/nov/gen/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2018,
+  "season": "nov",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2018/nov/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2018/nov/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2018,
+  "season": "nov",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2018/nov/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2018/nov/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2019,
+  "season": "feb",
+  "round": "algnt",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2019/feb/algnt/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2019/feb/algnt/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2019,
+  "season": "feb",
+  "round": "comb",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2019/feb/comb/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2019/feb/comb/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2019,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2019/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2019/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2019,
+  "season": "feb",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2019/feb/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2019/feb/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2019,
+  "season": "feb",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2019/feb/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2019/feb/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2019,
+  "season": "nov",
+  "round": "gen",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2019/nov/gen/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2019/nov/gen/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2019,
+  "season": "nov",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2019/nov/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2019/nov/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2019,
+  "season": "nov",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2019/nov/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2019/nov/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2020,
+  "season": "feb",
+  "round": "algnt",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2020/feb/algnt/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2020/feb/algnt/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2020,
+  "season": "feb",
+  "round": "comb",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2020/feb/comb/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2020/feb/comb/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2020,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2020/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2020/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2020,
+  "season": "feb",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2020/feb/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2020/feb/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2020,
+  "season": "feb",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2020/feb/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2020/feb/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2020,
+  "season": "nov",
+  "round": "gen",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2020/nov/gen/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2020/nov/gen/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2020,
+  "season": "nov",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2020/nov/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2020/nov/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2020,
+  "season": "nov",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2020/nov/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2020/nov/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2021,
+  "season": "feb",
+  "round": "algnt",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2021/feb/algnt/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2021/feb/algnt/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2021,
+  "season": "feb",
+  "round": "comb",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2021/feb/comb/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2021/feb/comb/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2021,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2021/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2021/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2021,
+  "season": "feb",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2021/feb/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2021/feb/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2021,
+  "season": "feb",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2021/feb/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2021/feb/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2021,
+  "season": "nov",
+  "round": "gen",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2021/nov/gen/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2021/nov/gen/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2021,
+  "season": "nov",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2021/nov/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2021/nov/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2021,
+  "season": "nov",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2021/nov/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2021/nov/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2022,
+  "season": "feb",
+  "round": "algnt",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2022/feb/algnt/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2022/feb/algnt/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2022,
+  "season": "feb",
+  "round": "comb",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2022/feb/comb/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2022/feb/comb/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2022,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2022/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2022/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2022,
+  "season": "feb",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2022/feb/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2022/feb/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2022,
+  "season": "feb",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2022/feb/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2022/feb/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2022,
+  "season": "nov",
+  "round": "gen",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2022/nov/gen/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2022/nov/gen/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2022,
+  "season": "nov",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2022/nov/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2022/nov/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2022,
+  "season": "nov",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2022/nov/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2022/nov/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2023,
+  "season": "feb",
+  "round": "algnt",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2023/feb/algnt/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2023/feb/algnt/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2023,
+  "season": "feb",
+  "round": "comb",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2023/feb/comb/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2023/feb/comb/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2023,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2023/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2023/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2023,
+  "season": "feb",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2023/feb/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2023/feb/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2023,
+  "season": "feb",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2023/feb/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2023/feb/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2023,
+  "season": "nov",
+  "round": "gen",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2023/nov/gen/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2023/nov/gen/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2023,
+  "season": "nov",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2023/nov/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2023/nov/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2023,
+  "season": "nov",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2023/nov/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2023/nov/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2024,
+  "season": "feb",
+  "round": "algnt",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2024/feb/algnt/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2024/feb/algnt/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2024,
+  "season": "feb",
+  "round": "comb",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2024/feb/comb/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2024/feb/comb/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2024,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2024/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2024/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2024,
+  "season": "feb",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2024/feb/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2024/feb/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2024,
+  "season": "feb",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2024/feb/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2024/feb/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2024,
+  "season": "nov",
+  "round": "gen",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2024/nov/gen/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2024/nov/gen/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2024,
+  "season": "nov",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2024/nov/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2024/nov/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2024,
+  "season": "nov",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2024/nov/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2024/nov/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2025,
+  "season": "feb",
+  "round": "algnt",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2025/feb/algnt/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2025/feb/algnt/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2025,
+  "season": "feb",
+  "round": "comb",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2025/feb/comb/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2025/feb/comb/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2025,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2025/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2025/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2025,
+  "season": "feb",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2025/feb/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2025/feb/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2025,
+  "season": "feb",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2025/feb/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2025/feb/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2025,
+  "season": "nov",
+  "round": "gen",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2025/nov/gen/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2025/nov/gen/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2025,
+  "season": "nov",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2025/nov/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2025/nov/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2025,
+  "season": "nov",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2025/nov/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2025/nov/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2026,
+  "season": "feb",
+  "round": "algnt",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2026/feb/algnt/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2026/feb/algnt/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2026,
+  "season": "feb",
+  "round": "comb",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2026/feb/comb/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2026/feb/comb/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2026,
+  "season": "feb",
+  "round": "geo",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2026/feb/geo/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2026/feb/geo/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2026,
+  "season": "feb",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2026/feb/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2026/feb/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT February",
+  "year": 2026,
+  "season": "feb",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2026/feb/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2026/feb/guts/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2026,
+  "season": "nov",
+  "round": "gen",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2026/nov/gen/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2026/nov/gen/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2026,
+  "season": "nov",
+  "round": "team",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2026/nov/team/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2026/nov/team/solutions.pdf",
+  "answers_url": null
+ },
+ {
+  "source": "hmmt",
+  "contest": "HMMT November",
+  "year": 2026,
+  "season": "nov",
+  "round": "guts",
+  "problems_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2026/nov/guts/problems.pdf",
+  "solutions_url": "https://hmmt-archive.s3.amazonaws.com/tournaments/2026/nov/guts/solutions.pdf",
+  "answers_url": null
+ }
+]

@@ -1,0 +1,184 @@
+import AIMECore
+import SwiftData
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct RootView: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.modelContext) private var context
+    @State private var showSettings = false
+    @State private var showImporter = false
+    @State private var sidebar: NavigationSplitViewVisibility = .automatic
+
+    var body: some View {
+        NavigationSplitView(columnVisibility: $sidebar) {
+            FilterSidebar(showSettings: $showSettings, showImporter: $showImporter)
+                .navigationSplitViewColumnWidth(min: 220, ideal: 260)
+        } detail: {
+            Group {
+                if let err = app.storeError {
+                    ContentUnavailableView {
+                        Label("No problem bank", systemImage: "tray")
+                    } description: {
+                        Text(err)
+                    } actions: {
+                        Button("Import problems.sqlite…") { showImporter = true }
+                    }
+                } else if let p = app.practice {
+                    PracticeView(practice: p).id(p.problem.id)
+                } else {
+                    ContentUnavailableView {
+                        Label("Ready when you are", systemImage: "shuffle")
+                    } description: {
+                        Text(app.emptyFilterMessage ?? "Press Shuffle for a random AIME-level problem.")
+                    } actions: {
+                        Button("Shuffle") { app.shuffle() }.buttonStyle(.borderedProminent)
+                    }
+                }
+            }
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button { app.shuffle() } label: { Label("Shuffle", systemImage: "shuffle") }
+                }
+            }
+        }
+        .sheet(isPresented: $showSettings) { SettingsView().environment(app) }
+        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.database, .data]) { result in
+            if case .success(let url) = result {
+                do {
+                    try ProblemStore.importBank(from: url)
+                    app.loadStore()
+                } catch {
+                    app.storeError = error.localizedDescription
+                }
+            }
+        }
+        .onAppear {
+            app.modelContext = context
+            Task { await app.reachability.probe() }
+        }
+    }
+}
+
+/// Two columns on iPad/Mac; tabs on iPhone.
+struct PracticeView: View {
+    @Bindable var practice: PracticeModel
+    @Environment(\.horizontalSizeClass) private var hSize
+    @State private var phoneTab = 0
+
+    var body: some View {
+        #if os(iOS)
+        if hSize == .compact { phoneLayout } else { twoColumn }
+        #else
+        twoColumn
+        #endif
+    }
+
+    private var twoColumn: some View {
+        HStack(spacing: 0) {
+            ProblemPane(problem: practice.problem, solutions: practice.solutions, figureURL: practice.figureURL, practice: practice)
+                .frame(minWidth: 320, maxWidth: .infinity)
+            Divider()
+            AIPane(practice: practice)
+                .frame(minWidth: 320, maxWidth: .infinity)
+        }
+    }
+
+    private var phoneLayout: some View {
+        TabView(selection: $phoneTab) {
+            Tab("Problem", systemImage: "doc.text", value: 0) {
+                ProblemPane(problem: practice.problem, solutions: practice.solutions, figureURL: practice.figureURL,
+                            practice: practice, showSolutionsInline: false)
+            }
+            Tab("Solutions", systemImage: "lightbulb", value: 1) {
+                ScrollView { SolutionsSection(problem: practice.problem, solutions: practice.solutions, practice: practice).padding() }
+            }
+            Tab("Chat", systemImage: "bubble.left.and.bubble.right", value: 2) {
+                ChatView(practice: practice)
+            }
+            Tab("Board", systemImage: "pencil.and.outline", value: 3) {
+                BoardView(session: practice.tutor, figureURL: practice.figureURL)
+            }
+        }
+        .onChange(of: practice.aiTab) { _, t in phoneTab = t == .board ? 3 : 2 }
+    }
+}
+
+struct FilterSidebar: View {
+    @Environment(AppModel.self) private var app
+    @Binding var showSettings: Bool
+    @Binding var showImporter: Bool
+    @Query(sort: \Attempt.date, order: .reverse) private var attempts: [Attempt]
+
+    private let sources: [(String, String)] = [
+        ("aops", "AIME / AMC (AoPS)"), ("hf", "AIME (seed)"), ("hmmt", "HMMT"), ("pumac", "PUMaC"),
+        ("smt", "SMT"), ("bmt", "BMT"), ("cmimc", "CMIMC"), ("mpfg", "Math Prize for Girls"), ("arml", "ARML"),
+    ]
+
+    var body: some View {
+        @Bindable var settings = app.settings
+        List {
+            Section("Difficulty") {
+                ForEach(Band.allCases, id: \.self) { b in
+                    Toggle(b.label, isOn: binding(for: b))
+                }
+            }
+            Section("Sources") {
+                ForEach(sources, id: \.0) { s in
+                    Toggle(s.1, isOn: sourceBinding(s.0))
+                }
+                Toggle("Include AHSME (pre-2000)", isOn: $settings.filter.includeAHSME)
+            }
+            Section("Options") {
+                Toggle("Unseen only", isOn: $settings.unseenOnly)
+                Toggle("Integer / multiple-choice answers only", isOn: $settings.filter.aimeFormatOnly)
+                Toggle("Favor weak topics and reviews", isOn: $settings.weighted)
+            }
+            Section("Review") {
+                let due = app.reviewQueue()
+                Button("Due for review (\(due.count))") {
+                    if let id = due.first { app.open(id: id) }
+                }.disabled(due.isEmpty)
+                NavigationLink("Stats") { StatsView(attempts: attempts) }
+            }
+            Section("Recent") {
+                ForEach(attempts.prefix(8)) { a in
+                    Button {
+                        app.open(id: a.problemID)
+                    } label: {
+                        HStack {
+                            Image(systemName: a.isCorrect ? "checkmark.circle" : "xmark.circle")
+                                .foregroundStyle(a.isCorrect ? .green : .red)
+                            Text(a.problemID).font(.caption.monospaced())
+                        }
+                    }.buttonStyle(.plain)
+                }
+            }
+            Section {
+                if let s = app.store { Text("Bank \(s.version)").font(.caption).foregroundStyle(.secondary) }
+                Button("Import bank…") { showImporter = true }
+                Button("Settings…") { showSettings = true }
+            }
+        }
+        .navigationTitle("AIME Shuffler")
+    }
+
+    private func binding(for b: Band) -> Binding<Bool> {
+        Binding(get: { app.settings.filter.bands.isEmpty || app.settings.filter.bands.contains(b) },
+                set: { on in
+                    var bands = app.settings.filter.bands.isEmpty ? Set(Band.allCases) : app.settings.filter.bands
+                    if on { bands.insert(b) } else { bands.remove(b) }
+                    app.settings.filter.bands = bands.count == Band.allCases.count ? [] : bands
+                })
+    }
+
+    private func sourceBinding(_ s: String) -> Binding<Bool> {
+        let all = Set(sources.map(\.0))
+        return Binding(get: { app.settings.filter.sources.isEmpty || app.settings.filter.sources.contains(s) },
+                       set: { on in
+                           var cur = app.settings.filter.sources.isEmpty ? all : app.settings.filter.sources
+                           if on { cur.insert(s) } else { cur.remove(s) }
+                           app.settings.filter.sources = cur == all ? [] : cur
+                       })
+    }
+}
