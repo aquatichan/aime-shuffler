@@ -122,7 +122,7 @@ def main(argv: list[str] | None = None) -> None:
 
     s = sub.add_parser("extract-images", help="PDF pages as images -> Gemini/OpenAI/OpenRouter/local model")
     s.add_argument("--provider", choices=["gemini", "openai", "openrouter", "local"], required=True)
-    s.add_argument("--model", help="model id (see --list-models)")
+    s.add_argument("--model", help="model id, or several comma-separated: the next is used when one is overloaded")
     s.add_argument("--list-models", action="store_true", help="print the models your key can use, then exit")
     s.add_argument("--sources", help="comma list, default all manifests")
     s.add_argument("--limit", type=int, help="only the first N PDF sets (try a few first)")

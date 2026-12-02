@@ -184,6 +184,8 @@ def run(a, client: httpx.Client | None = None, fetcher: Fetcher | None = None) -
     if not a.model:
         raise SystemExit("Pick a model with --model (see --list-models).")
     base, key = endpoint(a.provider)
+    # "--model a,b,c": when one model is overloaded, the next one takes the round.
+    models = [m.strip() for m in a.model.split(",") if m.strip()]
     names = a.sources.split(",") if a.sources else [*DISCOVERERS, "arml"]
     sets = [s for n in names for s in read_manifest(n)]
     if a.limit:
@@ -205,7 +207,17 @@ def run(a, client: httpx.Client | None = None, fetcher: Fetcher | None = None) -
         sols = _load(f, s.solutions_url) if s.solutions_url and s.solutions_url != s.problems_url else None
         try:
             messages = build_messages(s, render_pages(probs), render_pages(sols) if sols else [])
-            text = call(client, base, key, a.model, messages, a.provider)
+            text, used = None, None
+            for m in models:
+                try:
+                    text, used = call(client, base, key, m, messages, a.provider), m
+                    break
+                except ProviderBusy as e:
+                    if m != models[-1]:
+                        print(f"    {m} is busy, switching to {models[models.index(m) + 1]}", flush=True)
+                    last_busy = e
+            if text is None:
+                raise last_busy
             data = parse_json(text)
         except ProviderBusy as e:
             failed += 1
@@ -222,7 +234,7 @@ def run(a, client: httpx.Client | None = None, fetcher: Fetcher | None = None) -
             print(f"[{i}/{len(sets)}] {s.key}: FAILED {e}", flush=True)
             continue
         busy_in_a_row = 0
-        data["_provider"] = f"{a.provider}:{a.model}"
+        data["_provider"] = f"{a.provider}:{used}"
         path.write_text(json.dumps(data, ensure_ascii=False, indent=1))
         done += 1
         print(f"[{i}/{len(sets)}] {s.key}: {len(data['problems'])} problems", flush=True)

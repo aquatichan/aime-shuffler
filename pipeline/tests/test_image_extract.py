@@ -83,3 +83,26 @@ def test_stops_after_three_busy_rounds(tmp_path, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "The model is overloaded" in out and "Stopping" in out
     assert len(calls) == 3 * 4  # three rounds x four tries, then it stops instead of trying all six
+
+
+def test_falls_back_to_next_model(tmp_path, monkeypatch):
+    pdf = tiny_pdf(1)
+    s = PdfSet("mpfg", "Math Prize for Girls", 2019, None, "main", "https://example.org/p.pdf")
+    monkeypatch.setattr(X, "WORK", tmp_path)
+    monkeypatch.setattr(X, "read_manifest", lambda name: [s] if name == "mpfg" else [])
+    monkeypatch.setattr(X, "_load", lambda f, url: pdf if url else None)
+    monkeypatch.setattr(X.time, "sleep", lambda s: None)
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    import aime_pipeline.extract.pdf_extract as P
+    monkeypatch.setattr(P, "WORK", tmp_path)
+
+    def handler(req):
+        if json.loads(req.content)["model"] == "busy-model":
+            return httpx.Response(503, json={"error": {"message": "high demand"}})
+        reply = {"problems": [{"number": 1, "statement": "x", "answer": "1"}], "notes": ""}
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(reply)}}]})
+
+    a = SimpleNamespace(provider="gemini", model="busy-model, calm-model", list_models=False, sources="mpfg", limit=None, delay=0)
+    X.run(a, client=httpx.Client(transport=httpx.MockTransport(handler)), fetcher=object())
+    item = json.loads((tmp_path / "mpfg.jsonl").read_text().splitlines()[0])
+    assert "gemini:calm-model" in item["attribution"]
