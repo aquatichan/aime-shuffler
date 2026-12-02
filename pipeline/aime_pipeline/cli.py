@@ -127,6 +127,9 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--sources", help="comma list, default all manifests")
     s.add_argument("--limit", type=int, help="only the first N PDF sets (try a few first)")
     s.add_argument("--delay", type=float, default=4.0, help="seconds between requests (free tiers are rate-limited)")
+    s.add_argument("--estimate", action="store_true", help="count remaining pages and estimate the cost, then exit")
+    s.add_argument("--price-in", type=float, default=0.10, help="$ per million input tokens (for --estimate)")
+    s.add_argument("--price-out", type=float, default=0.40, help="$ per million output tokens (for --estimate)")
     s.set_defaults(fn=cmd_extract_images)
 
     s = sub.add_parser("build", help="merge work/*.jsonl -> dist/problems-<version>.sqlite")

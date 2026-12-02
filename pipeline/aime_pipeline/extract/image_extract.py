@@ -217,20 +217,50 @@ def damaged(saved: dict) -> bool:
     return False
 
 
+# Rough per-page token counts for a page image at RENDER_SCALE (about 1300x1700 px): Gemini bills
+# large images as 768x768 tiles of 258 tokens, so about 6 tiles; output is the transcription
+# plus any model reasoning.
+TOKENS_IN_PER_PAGE = 1600
+TOKENS_OUT_PER_PAGE = 900
+
+
+def estimate(a, sets: list[PdfSet], f: Fetcher) -> None:
+    import pypdfium2 as pdfium
+
+    pages = todo = 0
+    for s in sets:
+        if (WORK / "extracted" / f"{s.key}.json").exists():
+            continue
+        todo += 1
+        for url in {s.problems_url, s.solutions_url} - {None}:
+            b = _load(f, url)
+            if b:
+                pages += min(len(pdfium.PdfDocument(b)), MAX_PAGES)
+    tin, tout = pages * TOKENS_IN_PER_PAGE, pages * TOKENS_OUT_PER_PAGE
+    cost = tin / 1e6 * a.price_in + tout / 1e6 * a.price_out
+    print(f"{todo} rounds left, {pages} pages")
+    print(f"about {tin / 1e6:.1f}M input + {tout / 1e6:.1f}M output tokens")
+    print(f"at ${a.price_in}/M in and ${a.price_out}/M out: about ${cost:.2f} ({cost * 100:.0f} cents)")
+    print("Check your model's real prices and pass them with --price-in/--price-out.")
+
+
 def run(a, client: httpx.Client | None = None, fetcher: Fetcher | None = None) -> None:
     if a.list_models:
         list_models(a.provider)
         return
-    if not a.model:
+    if not a.model and not getattr(a, "estimate", False):
         raise SystemExit("Pick a model with --model (see --list-models).")
-    base, key = endpoint(a.provider)
+    base, key = endpoint(a.provider) if not getattr(a, "estimate", False) else ("", None)
     # "--model a,b,c": when one model is overloaded, the next one takes the round.
-    models = [m.strip() for m in a.model.split(",") if m.strip()]
+    models = [m.strip() for m in (a.model or "").split(",") if m.strip()]
     names = a.sources.split(",") if a.sources else [*DISCOVERERS, "arml"]
     sets = [s for n in names for s in read_manifest(n)]
     if a.limit:
         sets = sets[: a.limit]
     f = fetcher or Fetcher(min_interval=0.5)
+    if getattr(a, "estimate", False):
+        estimate(a, sets, f)
+        return
     client = client or httpx.Client(timeout=600)
     out_dir = WORK / "extracted"
     out_dir.mkdir(parents=True, exist_ok=True)
