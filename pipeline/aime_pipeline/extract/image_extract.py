@@ -95,6 +95,32 @@ def build_messages(s: PdfSet, problem_pages: list[str], solution_pages: list[str
     ]
 
 
+# LaTeX commands whose first letter is also a JSON escape (\b \f \n \r \t \u). Written with a
+# single backslash they parse as control characters (\frac -> form feed + "rac"), so they're
+# repaired before parsing. Plain JSON escapes such as "\n" before ordinary text are left alone.
+LATEX_COMMANDS = set("""
+frac dfrac tfrac binom dbinom tbinom beta bar boxed big Big bigg bmod bot bullet backslash because bf
+theta tau times text textbf textit textrm tan tanh to top triangle tilde therefore tfrac
+neq ne nu nabla not ni neg nmid newline nless ngtr nleq ngeq
+right rho rightarrow Rightarrow rangle rfloor rceil rm Re
+underline unit uparrow upsilon cup cap
+""".split())
+_ESCAPE = re.compile(r'\\(.)([A-Za-z]*)', re.S)
+
+
+def repair_latex_escapes(t: str) -> str:
+    def fix(m: re.Match) -> str:
+        c, rest = m.group(1), m.group(2)
+        if c in '"\\/':
+            return m.group(0)  # \" \\ \/ are real escapes
+        if c in "bfnrt" and (c + rest) not in LATEX_COMMANDS and not any((c + rest).startswith(w) for w in LATEX_COMMANDS if len(w) > 2):
+            return m.group(0)  # a real \n, \t... before ordinary text
+        if c == "u" and re.fullmatch(r"[0-9a-fA-F]{4}.*", m.string[m.start(1) + 1:m.start(1) + 5] + "x") and (c + rest) not in LATEX_COMMANDS:
+            return m.group(0)  # \uXXXX
+        return "\\\\" + c + rest  # escape the backslash so LaTeX survives
+    return _ESCAPE.sub(fix, t)
+
+
 def parse_json(text: str) -> dict:
     """The model's JSON, tolerating ```json fences and text around the object."""
     t = text.strip()
@@ -106,7 +132,7 @@ def parse_json(text: str) -> dict:
         if start < 0 or end <= start:
             raise ValueError("no JSON object in the reply")
         t = t[start:end + 1]
-    data = json.loads(t)
+    data = json.loads(repair_latex_escapes(t))
     problems = []
     for p in data.get("problems", []):
         if not isinstance(p, dict) or "number" not in p or "statement" not in p:
@@ -126,7 +152,8 @@ def parse_json(text: str) -> dict:
     return {"problems": problems, "notes": str(data.get("notes") or "")}
 
 
-def call(client: httpx.Client, base: str, key: str | None, model: str, messages: list[dict], provider: str) -> str:
+def call(client: httpx.Client, base: str, key: str | None, model: str, messages: list[dict], provider: str,
+         tries: int = 4) -> str:
     headers = {"content-type": "application/json"}
     if key:
         headers["authorization"] = f"Bearer {key}"
@@ -134,11 +161,13 @@ def call(client: httpx.Client, base: str, key: str | None, model: str, messages:
         headers["X-Title"] = "AIME Shuffler pipeline"
     body = {"model": model, "messages": messages, "response_format": {"type": "json_object"}, "max_tokens": 32000}
     last = None
-    for attempt in range(4):
+    for attempt in range(tries):
         r = client.post(f"{base}/chat/completions", json=body, headers=headers)
         if r.status_code == 429 or r.status_code >= 500:  # rate limit or server busy: back off and retry
             last = r
             wait = float(r.headers.get("retry-after") or 0) or min(30, 5 * 2**attempt)
+            if attempt == tries - 1:
+                break
             print(f"    {r.status_code} ({reason(r)}), retrying in {wait:.0f}s", flush=True)
             time.sleep(wait)
             continue
@@ -210,7 +239,9 @@ def run(a, client: httpx.Client | None = None, fetcher: Fetcher | None = None) -
             text, used = None, None
             for m in models:
                 try:
-                    text, used = call(client, base, key, m, messages, a.provider), m
+                    # Busy models in a list are skipped right away; only the last one is retried.
+                    tries = 4 if m == models[-1] else 1
+                    text, used = call(client, base, key, m, messages, a.provider, tries=tries), m
                     break
                 except ProviderBusy as e:
                     if m != models[-1]:
@@ -235,6 +266,8 @@ def run(a, client: httpx.Client | None = None, fetcher: Fetcher | None = None) -
             continue
         busy_in_a_row = 0
         data["_provider"] = f"{a.provider}:{used}"
+        # Keep the reply verbatim so parser fixes can be re-applied without calling the model again.
+        path.with_suffix(".raw.txt").write_text(json.dumps({"provider": data["_provider"], "text": text}))
         path.write_text(json.dumps(data, ensure_ascii=False, indent=1))
         done += 1
         print(f"[{i}/{len(sets)}] {s.key}: {len(data['problems'])} problems", flush=True)
@@ -247,6 +280,10 @@ def run(a, client: httpx.Client | None = None, fetcher: Fetcher | None = None) -
         path = out_dir / f"{s.key}.json"
         if path.exists():
             data = json.loads(path.read_text())
+            raw = path.with_suffix(".raw.txt")
+            if raw.exists():  # re-parse with the current parser
+                r = json.loads(raw.read_text())
+                data = {**parse_json(r["text"]), "_provider": r["provider"]}
             items = to_items(s, data, _load(f, s.problems_url))
             for it in items:
                 if "_provider" in data:

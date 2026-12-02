@@ -106,3 +106,18 @@ def test_falls_back_to_next_model(tmp_path, monkeypatch):
     X.run(a, client=httpx.Client(transport=httpx.MockTransport(handler)), fetcher=object())
     item = json.loads((tmp_path / "mpfg.jsonl").read_text().splitlines()[0])
     assert "gemini:calm-model" in item["attribution"]
+
+
+def test_latex_backslashes_survive_json():
+    raw = ('{"problems":[{"number":1,"statement":"Find $\\frac{1}{2}+\\sqrt{3}\\times\\binom{4}{2}$ if '
+           '$a\\neq b$ and $\\theta\\to 0$.\\nThen \\textbf{compute} $\\left(\\right)$, $\\underline{x}$.",'
+           '"answer":"\\dfrac{3}{7}","solution":"Already escaped: \\\\frac{1}{3}. Unicode: \\u00e9."}],"notes":""}')
+    p = X.parse_json(raw)["problems"][0]
+    assert "\\frac{1}{2}" in p["statement"] and "\\sqrt{3}" in p["statement"] and "\\times" in p["statement"]
+    assert "\\binom{4}{2}" in p["statement"] and "\\neq" in p["statement"] and "\\theta" in p["statement"]
+    assert "\\to 0" in p["statement"] and "\\textbf{compute}" in p["statement"] and "\\right)" in p["statement"]
+    assert "\\underline{x}" in p["statement"]
+    assert "\nThen" in p["statement"]  # a real newline stays a newline
+    assert p["answer"] == "\\dfrac{3}{7}"
+    assert "\\frac{1}{3}" in p["solution"] and "é" in p["solution"]
+    assert "\x0c" not in p["statement"] and "\x08" not in p["statement"]
