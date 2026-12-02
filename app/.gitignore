@@ -1,5 +1,6 @@
 *.xcodeproj/
 DerivedData/
+.build/
 build/
 .swiftpm/
 Resources/Bank/*.sqlite
@@ -9,5 +10,4 @@ AIMEShuffler/Info.plist
 AIMEShuffler/AIMEShuffler.entitlements
 AIMEWidget/Info.plist
 AIMEWidget/AIMEWidget.entitlements
-build/
 build.log
