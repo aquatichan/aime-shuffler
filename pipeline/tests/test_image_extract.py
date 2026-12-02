@@ -127,3 +127,21 @@ def test_damaged_detection():
     assert X.damaged({"problems": [{"statement": "Find \x0crac{1}{2}"}]})
     assert X.damaged({"problems": [{"statement": "a\times b"}]})
     assert not X.damaged({"problems": [{"statement": "Find \\frac{1}{2}.\nThen go."}]})
+
+
+def test_token_limit_parameter_names():
+    seen = []
+
+    def handler(req):
+        body = json.loads(req.content)
+        seen.append(sorted(k for k in body if "tokens" in k))
+        if "max_tokens" in body:
+            return httpx.Response(400, json={"error": {"message": "Unsupported parameter: 'max_tokens' is not supported with this model. Use 'max_completion_tokens' instead."}})
+        return httpx.Response(200, json={"choices": [{"message": {"content": "{}"}}]})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    X.call(client, "http://x/v1", "k", "m", [], "openai")
+    assert seen == [["max_completion_tokens"]]
+    seen.clear()
+    X.call(client, "http://x/v1", "k", "m", [], "openrouter")  # starts with max_tokens, swaps on the 400
+    assert seen == [["max_tokens"], ["max_completion_tokens"]]

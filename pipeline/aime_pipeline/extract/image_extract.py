@@ -159,7 +159,10 @@ def call(client: httpx.Client, base: str, key: str | None, model: str, messages:
         headers["authorization"] = f"Bearer {key}"
     if provider == "openrouter":
         headers["X-Title"] = "AIME Shuffler pipeline"
-    body = {"model": model, "messages": messages, "response_format": {"type": "json_object"}, "max_tokens": 32000}
+    body = {"model": model, "messages": messages, "response_format": {"type": "json_object"}}
+    # OpenAI's newer models only accept max_completion_tokens; most other servers still use max_tokens.
+    limit_key = "max_completion_tokens" if provider == "openai" else "max_tokens"
+    body[limit_key] = 32000
     last = None
     for attempt in range(tries):
         r = client.post(f"{base}/chat/completions", json=body, headers=headers)
@@ -171,6 +174,12 @@ def call(client: httpx.Client, base: str, key: str | None, model: str, messages:
             print(f"    {r.status_code} ({reason(r)}), retrying in {wait:.0f}s", flush=True)
             time.sleep(wait)
             continue
+        if r.status_code == 400 and ("max_tokens" in r.text or "max_completion_tokens" in r.text):
+            other = "max_tokens" if limit_key == "max_completion_tokens" else "max_completion_tokens"
+            if other not in body:  # the server wants the other name: swap once and retry
+                body[other] = body.pop(limit_key)
+                limit_key = other
+                continue
         if r.status_code == 400 and "response_format" in r.text and "response_format" in body:
             body.pop("response_format")  # some servers don't support JSON mode; the prompt still asks for JSON
             continue
