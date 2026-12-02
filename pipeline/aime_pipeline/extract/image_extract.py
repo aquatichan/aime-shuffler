@@ -308,7 +308,14 @@ def run(a, client: httpx.Client | None = None, fetcher: Fetcher | None = None) -
                     tries = 4 if m == models[-1] else 1
                     text, used = call(client, base, key, m, messages, a.provider, tries=tries), m
                     break
-                except httpx.TransportError as e:
+                except ProviderBusy as e:
+                    if m != models[-1]:
+                        print(f"    {m} is busy, switching to {models[models.index(m) + 1]}", flush=True)
+                    last_busy = e
+            if text is None:
+                raise last_busy
+            data = parse_json(text)
+        except httpx.TransportError as e:  # lost the connection to the model: skip, retried next run
             failed += 1
             offline_in_a_row += 1
             print(f"[{i}/{len(sets)}] {s.key}: couldn't reach {a.provider} ({e})", flush=True)
@@ -317,13 +324,6 @@ def run(a, client: httpx.Client | None = None, fetcher: Fetcher | None = None) -
                 break
             time.sleep(5)
             continue
-        except ProviderBusy as e:
-                    if m != models[-1]:
-                        print(f"    {m} is busy, switching to {models[models.index(m) + 1]}", flush=True)
-                    last_busy = e
-            if text is None:
-                raise last_busy
-            data = parse_json(text)
         except ProviderBusy as e:
             failed += 1
             busy_in_a_row += 1
