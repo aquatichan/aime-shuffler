@@ -76,6 +76,10 @@
       .replace(/\$\$[\s\S]+?\$\$/g, keep)
       .replace(/\\\[[\s\S]+?\\\]/g, keep)
       .replace(/\\\([\s\S]+?\\\)/g, keep)
+      // Display environments written without $$ around them (common in AoPS sources).
+      // KaTeX has no eqnarray; align takes the same rows.
+      .replace(/\\begin\{(align|alignat|equation|gather|multline|eqnarray)(\*?)\}[\s\S]+?\\end\{\1\2\}/g,
+               (m) => keep(m.replace(/\{eqnarray(\*?)\}/g, "{align$1}")))
       .replace(/(^|[^\\])\$((?:\\\$|[^$\n])+?)\$/g, (m, pre, body) => pre + keep("$" + body + "$"));
     let html = md.render(s);
     html = html.replace(/@@MATH(\d+)@@/g, (m, i) => escapeHTML(stash[+i]));
@@ -87,6 +91,8 @@
       delimiters: [
         { left: "$$", right: "$$", display: true }, { left: "\\[", right: "\\]", display: true },
         { left: "$", right: "$", display: false }, { left: "\\(", right: "\\)", display: false },
+        ...["align", "alignat", "equation", "gather", "multline"].flatMap((e) => [e, e + "*"]).map((e) =>
+          ({ left: "\\begin{" + e + "}", right: "\\end{" + e + "}", display: true })),
       ],
       throwOnError: false, strict: "ignore",
       // Commands from AoPS/AIME sources that KaTeX doesn't define.

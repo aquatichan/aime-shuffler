@@ -11,19 +11,33 @@ struct ProblemListView: View {
     @State private var statusFilter: ProblemStatus?
     @State private var contestFilter: String?
     @State private var topicFilter: MathTopic?
+    @State private var path: [String] = []
 
     var body: some View {
         let byProblem = Dictionary(grouping: attempts, by: \.problemID)
         let statuses = byProblem.mapValues { ProblemStatus.compute($0.map(\.record)) }
         let rows = filtered(statuses: statuses)
 
-        NavigationStack {
+        NavigationStack(path: $path) {
             VStack(spacing: 0) {
                 summary(statuses: statuses)
                 Divider()
                 List(rows) { p in
-                    NavigationLink(value: p.id) {
-                        ProblemRow(problem: p, status: statuses[p.id] ?? .unattempted, attempts: byProblem[p.id] ?? [])
+                    // Tap a problem to open it; the clock button shows its attempts.
+                    HStack(spacing: 6) {
+                        Button { openProblem(p.id) } label: {
+                            ProblemRow(problem: p, status: statuses[p.id] ?? .unattempted, attempts: byProblem[p.id] ?? [])
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.borderless)
+                        .foregroundStyle(.primary)
+                        Button { path.append(p.id) } label: {
+                            Image(systemName: "clock.arrow.circlepath").imageScale(.medium)
+                        }
+                        .buttonStyle(.borderless)
+                        .help("Attempt history")
+                        .accessibilityLabel("Attempt history")
                     }
                 }
                 .listStyle(.inset)
@@ -34,7 +48,7 @@ struct ProblemListView: View {
             .navigationTitle("All problems")
             .navigationDestination(for: String.self) { id in
                 if let p = problems.first(where: { $0.id == id }) {
-                    AttemptHistoryView(problem: p, attempts: byProblem[id] ?? [])
+                    AttemptHistoryView(problem: p, attempts: byProblem[id] ?? [], onOpen: { openProblem(id) })
                 }
             }
             .searchable(text: $search, prompt: "Search id or title, e.g. aime-2019-I")
@@ -54,6 +68,12 @@ struct ProblemListView: View {
             }
         }
         .task { problems = (try? app.store?.allProblems()) ?? [] }
+    }
+
+    /// Leave the list (and any history page pushed on it) and show the problem.
+    private func openProblem(_ id: String) {
+        path.removeAll()
+        app.open(id: id)
     }
 
     private func filtered(statuses: [String: ProblemStatus]) -> [Problem] {
@@ -161,6 +181,7 @@ struct AttemptHistoryView: View {
     @Environment(AppModel.self) private var app
     let problem: Problem
     let attempts: [Attempt]
+    var onOpen: (() -> Void)? = nil
 
     var body: some View {
         let status = ProblemStatus.compute(attempts.map(\.record))
@@ -174,7 +195,7 @@ struct AttemptHistoryView: View {
                         Text(status.explanation).font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Button("Open problem") { app.open(id: problem.id) }.buttonStyle(.borderedProminent)
+                    Button("Open problem") { if let onOpen { onOpen() } else { app.open(id: problem.id) } }.buttonStyle(.borderedProminent)
                 }
                 if let a = problem.answer { LabeledContent("Official answer", value: a) }
             }
