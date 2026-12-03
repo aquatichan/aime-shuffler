@@ -10,6 +10,7 @@ struct ProblemListView: View {
     @State private var search = ""
     @State private var statusFilter: ProblemStatus?
     @State private var contestFilter: String?
+    @State private var topicFilter: MathTopic?
 
     var body: some View {
         let byProblem = Dictionary(grouping: attempts, by: \.problemID)
@@ -39,6 +40,12 @@ struct ProblemListView: View {
             .searchable(text: $search, prompt: "Search id or title, e.g. aime-2019-I")
             .toolbar {
                 ToolbarItem {
+                    Picker("Topic", selection: $topicFilter) {
+                        Text("All topics").tag(MathTopic?.none)
+                        ForEach(MathTopic.allCases, id: \.self) { Text($0.rawValue).tag(Optional($0)) }
+                    }
+                }
+                ToolbarItem {
                     Picker("Contest", selection: $contestFilter) {
                         Text("All contests").tag(String?.none)
                         ForEach(Array(Set(problems.map(\.contest))).sorted(), id: \.self) { Text($0).tag(Optional($0)) }
@@ -54,6 +61,7 @@ struct ProblemListView: View {
         return problems.filter { p in
             (statusFilter == nil || (statuses[p.id] ?? .unattempted) == statusFilter)
                 && (contestFilter == nil || p.contest == contestFilter)
+                && (topicFilter == nil || p.knownTopics.contains(topicFilter!))
                 && (q.isEmpty || p.id.lowercased().contains(q) || p.title.lowercased().contains(q))
         }
     }
@@ -113,7 +121,17 @@ private struct ProblemRow: View {
                 Text(problem.title).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            if let b = problem.band { Text(b.label).font(.caption).foregroundStyle(.secondary) }
+            HStack(spacing: 4) {
+                ForEach(problem.knownTopics, id: \.self) { t in
+                    Image(systemName: t.symbol).foregroundStyle(t.color).help(t.rawValue)
+                }
+            }
+            .font(.caption)
+            if let b = problem.band {
+                Text(problem.difficultySource == .aiRated ? "≈ #\(problem.aimePosition ?? 0)" : b.label)
+                    .font(.caption.monospacedDigit()).foregroundStyle(b.color)
+                    .frame(minWidth: 64, alignment: .trailing)
+            }
             if let last = attempts.last {
                 VStack(alignment: .trailing, spacing: 1) {
                     Text("\(attempts.count) attempt\(attempts.count == 1 ? "" : "s")").font(.caption)

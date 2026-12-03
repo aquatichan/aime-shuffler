@@ -160,6 +160,7 @@ struct ProblemPage: Encodable, Equatable {
         var title: String
         var body: String
         var source: String?
+        var ai = false
     }
 
     var kind = "problem"
@@ -196,7 +197,9 @@ struct ProblemPage: Encodable, Equatable {
             revealed: revealed,
             answer: answer,
             solutions: solutions.map { s in
-                Sol(title: "Solution \(s.idx + 1)" + (s.author.map { " · \($0)" } ?? ""), body: s.body, source: s.sourceURL)
+                s.isAIWritten
+                    ? Sol(title: "AI-written solution", body: s.body, source: nil, ai: true)
+                    : Sol(title: "Solution \(s.idx + 1)" + (s.author.map { " · \($0)" } ?? ""), body: s.body, source: s.sourceURL)
             },
             aops: aops,
             attribution: p.attribution

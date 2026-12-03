@@ -47,6 +47,10 @@
   details.solution { background: var(--card); border-radius: 10px; padding: 10px 14px; margin: 10px 0; }
   details.solution summary { cursor: pointer; font-weight: 600; margin-bottom: 6px; }
   .solbody { font-size: 0.96em; }
+  details.solution.ai { border: 1px dashed var(--border); }
+  .aibadge { display: inline-block; font-size: 0.72em; font-weight: 600; color: var(--accent);
+    border: 1px solid var(--accent); border-radius: 999px; padding: 0 7px; margin-left: 6px; vertical-align: 2px; }
+  .ainote { color: var(--muted); font-size: 0.8em; margin: 0 0 6px; }
   .sollinks { display: flex; justify-content: space-between; font-size: 0.8em; margin-top: 4px; }
   .attribution { color: var(--muted); font-size: 0.75em; }
   .cursor::after { content: "▍"; color: var(--muted); animation: blink 1s steps(1) infinite; }
@@ -118,7 +122,10 @@
         if (!p.solutions.length) h += `<p class="muted">No written solution in the bank for this problem yet.</p>`;
         p.solutions.forEach((sol, i) => {
           const src = sol.source ? `<a href="${escapeHTML(sol.source)}">Source</a>` : "";
-          h += `<details class="solution" open><summary>${escapeHTML(sol.title)}</summary>` +
+          const badge = sol.ai ? `<span class="aibadge">AI</span>` : "";
+          const note = sol.ai ? `<p class="ainote">Written by an AI because the bank has no published solution. ` +
+            `Its final answer matches the official answer; the steps were not checked by a person.</p>` : "";
+          h += `<details class="solution${sol.ai ? " ai" : ""}" open><summary>${escapeHTML(sol.title)}${badge}</summary>` + note +
                `<div class="solbody">${renderMarkdown(sol.body)}</div>` +
                `<div class="sollinks"><a href="aime://explain/${i}">Explain this with AI</a>${src}</div></details>`;
         });

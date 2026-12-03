@@ -86,6 +86,58 @@ public struct ProblemSolution: Codable, Hashable, Sendable, Identifiable {
     }
 }
 
-public enum Topic: String, CaseIterable, Codable, Sendable {
-    case algebra = "Algebra", numberTheory = "Number Theory", combinatorics = "Combinatorics", geometry = "Geometry"
+/// The four topics the pipeline tags problems with (`enrich --tasks topics`).
+public enum MathTopic: String, CaseIterable, Codable, Sendable {
+    case algebra = "Algebra"
+    case numberTheory = "Number Theory"
+    case combinatorics = "Combinatorics"
+    case geometry = "Geometry"
+
+    public var short: String {
+        switch self {
+        case .algebra: "Alg"
+        case .numberTheory: "NT"
+        case .combinatorics: "Combo"
+        case .geometry: "Geo"
+        }
+    }
+}
+
+/// Where a problem's difficulty number comes from.
+public enum DifficultySource: Sendable, Equatable {
+    /// Real AIME/AMC problems: their position on the contest.
+    case contestPosition
+    /// Placed by an AI against a ladder of real AIME problems.
+    case aiRated
+    /// Only guessed from the problem's position in its tournament round.
+    case roundPosition
+
+    public var explanation: String {
+        switch self {
+        case .contestPosition: "From the problem's number on the real contest."
+        case .aiRated: "An AI compared this problem with real AIME problems #1–15 and placed it among them."
+        case .roundPosition: "A guess from where the problem sits in its round. Not yet compared with AIME problems."
+        }
+    }
+}
+
+extension Problem {
+    public var difficultySource: DifficultySource {
+        if flags.contains("difficulty_ai") { return .aiRated }
+        if flags.contains("difficulty_prior") { return .roundPosition }
+        return .contestPosition
+    }
+
+    /// Roughly which AIME problem number this matches, from the rating (3.0 = #1 ... 6.0 = #15).
+    public var aimePosition: Int? {
+        guard let d = difficulty else { return nil }
+        return min(15, max(1, Int(((d - 3.0) * 14 / 3 + 1).rounded())))
+    }
+
+    public var knownTopics: [MathTopic] { topics.compactMap(MathTopic.init(rawValue:)) }
+}
+
+extension ProblemSolution {
+    /// Written by the pipeline's AI, with its final answer checked against the official one.
+    public var isAIWritten: Bool { author?.hasPrefix("AI-written") ?? false }
 }

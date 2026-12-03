@@ -281,3 +281,18 @@ func runAnthropic(_ name: String) throws -> (events: [LLMEvent], turn: LLMTurn) 
         #expect(Tutor.userTurn("hi", mode: .hint, hintLevel: .keyIdea, solutionsRevealed: false).contains("level-2"))
     }
 }
+
+@Test func difficultySourceAndPosition() {
+    var p = Problem(id: "hmmt-2015-feb-geo-04", source: "hmmt", contest: "HMMT February", year: 2015, season: "feb",
+                    round: "geo", number: 4, statement: "s", answer: "7", answerFormat: .integer, difficulty: 4.5,
+                    band: .a2, topics: ["Geometry", "Calculus"], flags: ["difficulty_ai"])
+    #expect(p.difficultySource == .aiRated)
+    #expect(p.aimePosition == 8)
+    #expect(p.knownTopics == [.geometry])
+    p.flags = ["difficulty_prior"]
+    #expect(p.difficultySource == .roundPosition)
+    p.difficulty = 9
+    #expect(p.aimePosition == 15)
+    let s = ProblemSolution(problemID: "x", idx: 0, body: "b", author: "AI-written (m), final answer checked", sourceURL: nil)
+    #expect(s.isAIWritten)
+}

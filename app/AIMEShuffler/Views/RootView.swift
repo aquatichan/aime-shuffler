@@ -157,6 +157,13 @@ struct FilterSidebar: View {
                     Toggle(b.label, isOn: binding(for: b))
                 }
             }
+            Section("Topics") {
+                ForEach(MathTopic.allCases, id: \.self) { t in
+                    Toggle(isOn: topicBinding(t.rawValue)) {
+                        Label(t.rawValue, systemImage: t.symbol).foregroundStyle(.primary)
+                    }
+                }
+            }
             Section("Sources") {
                 ForEach(sources, id: \.0) { s in
                     Toggle(s.1, isOn: sourceBinding(s.0))
@@ -213,6 +220,17 @@ struct FilterSidebar: View {
                     if on { bands.insert(b) } else { bands.remove(b) }
                     app.settings.filter.bands = bands.count == Band.allCases.count ? [] : bands
                 })
+    }
+
+    /// All on = no topic filter. Problems without topic tags only show up with no filter.
+    private func topicBinding(_ t: String) -> Binding<Bool> {
+        let all = Set(MathTopic.allCases.map(\.rawValue))
+        return Binding(get: { app.settings.filter.topics.isEmpty || app.settings.filter.topics.contains(t) },
+                       set: { on in
+                           var cur = app.settings.filter.topics.isEmpty ? all : app.settings.filter.topics
+                           if on { cur.insert(t) } else { cur.remove(t) }
+                           app.settings.filter.topics = cur == all ? [] : cur
+                       })
     }
 
     private func sourceBinding(_ s: String) -> Binding<Bool> {
