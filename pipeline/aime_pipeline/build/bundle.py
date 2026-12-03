@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from ..enrich import difficulty
-from ..model import Item, read_jsonl
+from ..model import Item, Solution, read_jsonl
 
 SCHEMA_VERSION = 1
 
@@ -95,10 +95,41 @@ def validate(items: list[Item]) -> list[str]:
     return out
 
 
+def apply_enrichment(items: list[Item], work: Path) -> tuple[dict[str, float], list[str]]:
+    """Fold in work/enrich/*.jsonl (topics, verified AI solutions). Returns AI difficulty
+    ratings by id and summary lines. Results made from an older statement are ignored."""
+    from ..enrich import ai
+
+    topics = ai.load_results(work, "topics")
+    rates = ai.load_results(work, "difficulty")
+    sols = ai.load_results(work, "solutions")
+    ratings: dict[str, float] = {}
+    n_top = n_sol = 0
+    for it in items:
+        if (t := ai.current(topics, it)) and t.get("topics"):
+            it.topics = list(t["topics"])
+            n_top += 1
+        if (r := ai.current(rates, it)) and r.get("rating") is not None:
+            ratings[it.id] = float(r["rating"])
+        if (s := ai.current(sols, it)) and s.get("ok") and not it.solutions:
+            it.solutions.append(Solution(
+                body=s["solution"], author=f"AI-written ({s.get('model', 'model')}), final answer checked"))
+            if "ai_solution" not in it.flags:
+                it.flags.append("ai_solution")
+            n_sol += 1
+    lines = []
+    if n_top or ratings or n_sol:
+        lines.append(f"AI enrichment: topics on {n_top}, difficulty ratings on {len(ratings)}, "
+                     f"{n_sol} AI-written solutions")
+    return ratings, lines
+
+
 def build(paths: list[Path], dist: Path) -> Path:
     items, report = merge(paths)
+    work = paths[0].parent if paths else Path(".")
+    ratings, summary = apply_enrichment(items, work)
     drops = Counter()
-    kept = difficulty.apply(items, drops)
+    kept = difficulty.apply(items, drops, ai=ratings)
     report += validate(kept)
 
     version = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M")
@@ -111,7 +142,6 @@ def build(paths: list[Path], dist: Path) -> Path:
     import random
 
     rng = random.Random(version)
-    work = paths[0].parent if paths else Path(".")
     (dist / "assets").mkdir(exist_ok=True)
     for it in sorted(kept, key=lambda i: i.id):
         for rel in it.figures:
@@ -166,5 +196,7 @@ def build(paths: list[Path], dist: Path) -> Path:
         kept_n = drops[(src, "kept")]
         detail = ", ".join(f"{n} {r.replace('_', ' ')}" for r, n in reasons) or "none left out"
         print(f"  {src:<8} kept {kept_n:>5}   left out: {detail}")
+    for line in summary:
+        print(line)
     print(f"{len(report)} report lines -> dist/report-{version}.txt")
     return out

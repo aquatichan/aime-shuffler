@@ -67,9 +67,13 @@ def tournament_prior(it: Item, round_len: int | None) -> float | None:
     return None
 
 
-def apply(items: list[Item], report: "Counter | None" = None) -> list[Item]:
+AI_WEIGHT = 0.75  # an AI rating (enrich --tasks difficulty) outweighs the position-in-round guess
+
+
+def apply(items: list[Item], report: "Counter | None" = None, ai: "dict[str, float] | None" = None) -> list[Item]:
     """Fill difficulty/band and drop items outside the AIME window. Returns kept items.
-    If `report` is given, counts (source, reason) for every dropped item and (source, "kept")."""
+    If `report` is given, counts (source, reason) for every dropped item and (source, "kept").
+    `ai` maps problem id -> AI rating on the same scale; it replaces most of the prior."""
     from collections import Counter
 
     report = report if report is not None else Counter()
@@ -89,14 +93,17 @@ def apply(items: list[Item], report: "Counter | None" = None) -> list[Item]:
                 continue
             k = (it.source, it.year, it.season, (it.round or "").split("-")[0])
             d = tournament_prior(it, lengths.get(k))
+            rated = (ai or {}).get(it.id)
+            if rated is not None:
+                d = rated if d is None else AI_WEIGHT * rated + (1 - AI_WEIGHT) * d
             if d is None:
                 report[(it.source, f"no difficulty rule for round '{it.round}'")] += 1
                 continue
             if not (KEEP_RANGE[0] <= d <= KEEP_RANGE[1]):
                 report[(it.source, "too easy" if d < KEEP_RANGE[0] else "too hard")] += 1
                 continue
-            if "difficulty_prior" not in it.flags:
-                it.flags.append("difficulty_prior")
+            it.flags = [f for f in it.flags if f not in ("difficulty_prior", "difficulty_ai")]
+            it.flags.append("difficulty_ai" if rated is not None else "difficulty_prior")
         it.difficulty = round(d, 2)
         it.band = band(d)
         kept.append(it)

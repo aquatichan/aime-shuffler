@@ -85,6 +85,12 @@ def cmd_extract_images(a):
     image_extract.run(a)
 
 
+def cmd_enrich(a):
+    from .enrich import ai
+
+    ai.main(a, WORK)
+
+
 def cmd_stats(a):
     """What's in a bank: problems per source, and how many are hidden for review."""
     import sqlite3
@@ -167,6 +173,18 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--price-in", type=float, default=0.10, help="$ per million input tokens (for --estimate)")
     s.add_argument("--price-out", type=float, default=0.40, help="$ per million output tokens (for --estimate)")
     s.set_defaults(fn=cmd_extract_images)
+
+    s = sub.add_parser("enrich", help="AI topic tags, difficulty ratings, and checked solutions")
+    s.add_argument("--provider", choices=["gemini", "openai", "openrouter", "local"], required=True)
+    s.add_argument("--model", help="model id, or several comma-separated: the next is used when one is overloaded")
+    s.add_argument("--tasks", help="comma list of topics,difficulty,solutions,check (default: the first three)")
+    s.add_argument("--workers", type=int, default=4, help="requests at the same time")
+    s.add_argument("--delay", type=float, default=0.0, help="seconds to wait after each request")
+    s.add_argument("--limit", type=int, help="only the first N problems per task (try a few first)")
+    s.add_argument("--estimate", action="store_true", help="count what's left and estimate the cost, then exit")
+    s.add_argument("--price-in", type=float, default=1.25, help="$ per million input tokens (for --estimate)")
+    s.add_argument("--price-out", type=float, default=10.0, help="$ per million output tokens (for --estimate)")
+    s.set_defaults(fn=cmd_enrich)
 
     s = sub.add_parser("stats", help="count problems per source in a bank")
     s.add_argument("db", nargs="?", help="bank file (default dist/problems.sqlite)")
