@@ -91,6 +91,12 @@ def cmd_enrich(a):
     ai.main(a, WORK)
 
 
+def cmd_fixmath(a):
+    from .enrich import mathfix
+
+    mathfix.main(a, WORK)
+
+
 def cmd_stats(a):
     """What's in a bank: problems per source, and how many are hidden for review."""
     import sqlite3
@@ -186,6 +192,18 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--price-in", type=float, default=1.25, help="$ per million input tokens (for --estimate)")
     s.add_argument("--price-out", type=float, default=10.0, help="$ per million output tokens (for --estimate)")
     s.set_defaults(fn=cmd_enrich)
+
+    s = sub.add_parser("fixmath", help="AI-repair math that doesn't render; keeps only repairs that render "
+                                        "cleanly and leave the text unchanged")
+    s.add_argument("--provider", choices=["gemini", "openai", "openrouter", "local"], required=True)
+    s.add_argument("--model", help="model id, or several comma-separated")
+    s.add_argument("--workers", type=int, default=4, help="requests at the same time")
+    s.add_argument("--delay", type=float, default=0.0, help="seconds to wait after each request")
+    s.add_argument("--limit", type=int, help="only the first N broken pieces (try a few first)")
+    s.add_argument("--estimate", action="store_true", help="count what's broken and estimate the cost, then exit")
+    s.add_argument("--price-in", type=float, default=1.25, help="$ per million input tokens (for --estimate)")
+    s.add_argument("--price-out", type=float, default=10.0, help="$ per million output tokens (for --estimate)")
+    s.set_defaults(fn=cmd_fixmath)
 
     s = sub.add_parser("stats", help="count problems per source in a bank")
     s.add_argument("db", nargs="?", help="bank file (default dist/problems.sqlite)")

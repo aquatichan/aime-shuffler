@@ -151,24 +151,34 @@ def apply_corrections(items: list[Item], path: Path = CORRECTIONS) -> list[str]:
 MATHCHECK = Path(__file__).resolve().parents[3] / "app" / "scripts" / "mathcheck"
 
 
-def drop_unrenderable(items: list[Item]) -> list[str]:
-    """Render everything through the app's math page (app/scripts/mathcheck, needs Node.js) and
-    drop solutions that still come out broken, as long as the problem keeps another solution.
-    Skipped, with a note, when Node.js or the checker isn't set up."""
+def mathcheck(rows: list[dict]) -> "list[dict] | str":
+    """Render rows ({id, statement, choices, solutions: [{body}]}) through the app's math page
+    (app/scripts/mathcheck, needs Node.js). Returns the failures ({id, where, kind}), or a note
+    saying why the check couldn't run."""
     import shutil as sh
     import subprocess
     import tempfile
 
     if not sh.which("node") or not (MATHCHECK / "node_modules" / "jsdom").exists():
-        return ["math check skipped (to enable: brew install node, then app/scripts/check-math.sh once)"]
+        return "math check skipped (to enable: brew install node, then app/scripts/check-math.sh once)"
     with tempfile.TemporaryDirectory() as tmp:
         src, out = Path(tmp) / "items.jsonl", Path(tmp) / "failures.json"
-        write_jsonl(src, items)
-        r = subprocess.run(["node", str(MATHCHECK / "check.js"), str(src)], env={**os.environ, "JSON_OUT": str(out), "SHOW": "0"},
-                           capture_output=True, text=True)
+        src.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+        r = subprocess.run(["node", str(MATHCHECK / "check.js"), str(src)],
+                           env={**os.environ, "JSON_OUT": str(out), "SHOW": "0"}, capture_output=True, text=True)
         if r.returncode != 0 or not out.exists():
-            return [f"math check failed to run: {r.stderr.strip()[:300]}"]
-        failures = json.loads(out.read_text())
+            return f"math check failed to run: {r.stderr.strip()[:300]}"
+        return json.loads(out.read_text())
+
+
+def drop_unrenderable(items: list[Item]) -> list[str]:
+    """The last gate: nothing that renders broken is shown by default. A broken solution is dropped
+    when its problem keeps another; a broken statement is hidden from Shuffle (needs_review)."""
+    from ..enrich.mathfix import to_rows
+
+    failures = mathcheck(to_rows(items))
+    if isinstance(failures, str):
+        return [failures]
     bad: dict[str, set[int]] = {}
     statements: set[str] = set()
     for f in failures:
@@ -180,21 +190,29 @@ def drop_unrenderable(items: list[Item]) -> list[str]:
     dropped = kept_broken = 0
     for it in items:
         idx = bad.get(it.id)
-        if not idx:
-            continue
-        if len(idx) < len(it.solutions):
+        if idx and len(idx) < len(it.solutions):
             it.solutions = [s for k, s in enumerate(it.solutions) if k not in idx]
             dropped += len(idx)
-        else:
+        elif idx:
             kept_broken += 1  # every solution has a flaw: keep them rather than show none
-    return [f"math check: dropped {dropped} solutions that don't render (their problems keep others); "
-            f"{kept_broken} problems have only imperfect solutions; {len(statements)} statements don't render fully"]
+        if it.id in statements:
+            for flag in ("math_broken", "needs_review"):
+                if flag not in it.flags:
+                    it.flags.append(flag)
+    lines = [f"math check: dropped {dropped} solutions that don't render (their problems keep others); "
+             f"{len(statements)} statements don't render and are hidden from Shuffle; "
+             f"{kept_broken} problems have only imperfect solutions"]
+    if dropped or statements or kept_broken:
+        lines.append("  to repair these with AI: aime-pipeline fixmath --provider ... --model ..., then build again")
+    return lines
 
 
 def build(paths: list[Path], dist: Path) -> Path:
     items, report = merge(paths)
     report += apply_corrections(items)
-    math_notes = drop_unrenderable(items)
+    from ..enrich.mathfix import apply_fixes
+    n_fixed = apply_fixes(items, paths[0].parent if paths else Path("."))
+    math_notes = ([f"math repairs applied: {n_fixed}"] if n_fixed else []) + drop_unrenderable(items)
     report += math_notes
     work = paths[0].parent if paths else Path(".")
     ratings, summary = apply_enrichment(items, work)
