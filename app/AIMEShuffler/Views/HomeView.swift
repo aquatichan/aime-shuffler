@@ -38,11 +38,7 @@ struct HomeView: View {
                         mockCard
                     }
                 }
-                if let n = try? app.store?.count(ProblemFilter()) {
-                    Text("\(n.formatted()) problems in the bank. Tap Shuffle any time for a new one.")
-                        .font(.footnote).foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity)
-                }
+                bankFooter
             }
             .padding(compact ? 16 : 28)
             .frame(maxWidth: 820)
@@ -188,6 +184,25 @@ struct HomeView: View {
     }
 
     // MARK: helpers
+
+    private static let everything: ProblemFilter = {
+        var f = ProblemFilter()
+        f.includeNeedsReview = true
+        return f
+    }()
+
+    /// Shuffle skips unverified problems unless the filter says otherwise; the All problems list shows every one.
+    @ViewBuilder private var bankFooter: some View {
+        if let total = try? app.store?.count(Self.everything), let ready = try? app.store?.count(ProblemFilter()) {
+            let hidden = total - ready
+            Text(hidden > 0 && !app.settings.filter.includeNeedsReview
+                 ? "\(total.formatted()) problems in the bank. Shuffle skips \(hidden.formatted()) whose answer or figure hasn't been checked; turn on \"Include unverified problems\" in Filters to get them too."
+                 : "\(total.formatted()) problems in the bank.")
+                .font(.footnote).foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+        }
+    }
 
     private func count(_ tweak: (inout ProblemFilter) -> Void) -> Int {
         var f = app.settings.filter
