@@ -97,7 +97,8 @@ def validate(items: list[Item]) -> list[str]:
 
 def build(paths: list[Path], dist: Path) -> Path:
     items, report = merge(paths)
-    kept = difficulty.apply(items)
+    drops = Counter()
+    kept = difficulty.apply(items, drops)
     report += validate(kept)
 
     version = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M")
@@ -158,5 +159,11 @@ def build(paths: list[Path], dist: Path) -> Path:
     shutil.copy2(out, latest)
     (dist / f"report-{version}.txt").write_text("\n".join(report) + "\n")
     print(json.dumps(counts, indent=1, default=dict))
+    print("\nPer source: kept, and why the rest were left out")
+    for src in sorted({s for s, _ in drops}):
+        reasons = sorted(((r, n) for (s2, r), n in drops.items() if s2 == src and r != "kept"), key=lambda x: -x[1])
+        kept_n = drops[(src, "kept")]
+        detail = ", ".join(f"{n} {r.replace('_', ' ')}" for r, n in reasons) or "none left out"
+        print(f"  {src:<8} kept {kept_n:>5}   left out: {detail}")
     print(f"{len(report)} report lines -> dist/report-{version}.txt")
     return out

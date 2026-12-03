@@ -96,6 +96,18 @@ def cmd_stats(a):
     version = c.execute("SELECT value FROM meta WHERE key = 'version'").fetchone()[0]
     print(f"{db}  (version {version})")
     print(f"{'source':<8} {'total':>6} {'shown':>6} {'hidden':>7}   (hidden = flagged for review)")
+    work = DIST.parent / "work"
+    saved: dict[str, int] = {}
+    for p in (work / "extracted").glob("*.json"):
+        saved[p.name.split("-")[0]] = saved.get(p.name.split("-")[0], 0) + 1
+    if saved:
+        print("Transcribed rounds in work/extracted, and problems in work/<source>.jsonl:")
+        for src, n in sorted(saved.items()):
+            jl = work / f"{src}.jsonl"
+            lines = sum(1 for _ in jl.open()) if jl.exists() else 0
+            note = "" if lines else "   <- not collected yet: run extract-images --collect-only"
+            print(f"  {src:<8} {n:>4} rounds  {lines:>5} problems{note}")
+        print()
     for src, total, hidden in c.execute("""
         SELECT source, COUNT(*),
                SUM(flags LIKE '%needs_review%' OR flags LIKE '%answer_mismatch%')

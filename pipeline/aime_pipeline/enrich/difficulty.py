@@ -67,8 +67,12 @@ def tournament_prior(it: Item, round_len: int | None) -> float | None:
     return None
 
 
-def apply(items: list[Item]) -> list[Item]:
-    """Fill difficulty/band and drop items outside the AIME window. Returns kept items."""
+def apply(items: list[Item], report: "Counter | None" = None) -> list[Item]:
+    """Fill difficulty/band and drop items outside the AIME window. Returns kept items.
+    If `report` is given, counts (source, reason) for every dropped item and (source, "kept")."""
+    from collections import Counter
+
+    report = report if report is not None else Counter()
     lengths: dict[tuple, int] = {}
     for it in items:
         k = (it.source, it.year, it.season, (it.round or "").split("-")[0])
@@ -79,15 +83,22 @@ def apply(items: list[Item]) -> list[Item]:
         if it.source in ("aops", "hf"):
             d = aoPS_prior(it)
         else:
-            if {"proof", "depends_on_previous", "no_answer"} & set(it.flags):
+            skip = [f for f in ("proof", "depends_on_previous", "no_answer") if f in it.flags]
+            if skip:
+                report[(it.source, skip[0])] += 1
                 continue
             k = (it.source, it.year, it.season, (it.round or "").split("-")[0])
             d = tournament_prior(it, lengths.get(k))
-            if d is None or not (KEEP_RANGE[0] <= d <= KEEP_RANGE[1]):
+            if d is None:
+                report[(it.source, f"no difficulty rule for round '{it.round}'")] += 1
+                continue
+            if not (KEEP_RANGE[0] <= d <= KEEP_RANGE[1]):
+                report[(it.source, "too easy" if d < KEEP_RANGE[0] else "too hard")] += 1
                 continue
             if "difficulty_prior" not in it.flags:
                 it.flags.append("difficulty_prior")
         it.difficulty = round(d, 2)
         it.band = band(d)
         kept.append(it)
+        report[(it.source, "kept")] += 1
     return kept
