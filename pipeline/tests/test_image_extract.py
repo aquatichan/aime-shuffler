@@ -161,4 +161,26 @@ def test_network_errors_skip_rounds_then_stop(tmp_path, monkeypatch, capsys):
     a = SimpleNamespace(provider="openai", model="m", list_models=False, sources="hmmt", limit=None, delay=0)
     X.run(a, client=httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(500))), fetcher=object())
     out = capsys.readouterr().out
-    assert out.count("couldn't download") == 3 and "Check the internet connection" in out
+    assert out.count("couldn't download") == 3 and "check the internet" in out
+
+
+def test_parallel_workers_and_collect_only(tmp_path, monkeypatch):
+    pdf = tiny_pdf(1)
+    sets = [PdfSet("cmimc", "CMIMC", y, None, "geo", f"https://example.org/{y}.pdf") for y in range(2016, 2024)]
+    monkeypatch.setattr(X, "WORK", tmp_path)
+    monkeypatch.setattr(X, "read_manifest", lambda name: sets if name == "cmimc" else [])
+    monkeypatch.setattr(X, "_load", lambda f, url: pdf if url else None)
+    monkeypatch.setenv("OPENAI_API_KEY", "k")
+    import aime_pipeline.extract.pdf_extract as P
+    monkeypatch.setattr(P, "WORK", tmp_path)
+    reply = {"problems": [{"number": 1, "statement": "x", "answer": "1"}], "notes": ""}
+    ok = httpx.Client(transport=httpx.MockTransport(
+        lambda r: httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(reply)}}]})))
+    a = SimpleNamespace(provider="openai", model="m", list_models=False, sources="cmimc", limit=None, delay=0, workers=4)
+    X.run(a, client=ok, fetcher=object())
+    assert len(list((tmp_path / "extracted").glob("*.raw.txt"))) == 8
+    (tmp_path / "cmimc.jsonl").unlink()
+    never = httpx.Client(transport=httpx.MockTransport(lambda r: (_ for _ in ()).throw(AssertionError("called"))))
+    a.collect_only = True
+    X.run(a, client=never, fetcher=object())
+    assert len((tmp_path / "cmimc.jsonl").read_text().splitlines()) == 8

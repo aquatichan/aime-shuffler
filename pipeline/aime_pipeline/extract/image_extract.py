@@ -274,34 +274,39 @@ def run(a, client: httpx.Client | None = None, fetcher: Fetcher | None = None) -
     out_dir = WORK / "extracted"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    done = failed = busy_in_a_row = offline_in_a_row = 0
-    for i, s in enumerate(sets, 1):
+    import threading
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    stop = threading.Event()
+    lock = threading.Lock()
+    counts = {"done": 0, "failed": 0, "busy": 0, "offline": 0}
+
+    def todo(s: PdfSet) -> bool:
         path = out_dir / f"{s.key}.json"
-        if path.exists():
-            raw = path.with_suffix(".raw.txt")
-            if raw.exists() or not damaged(json.loads(path.read_text())):
-                continue  # already extracted on an earlier run
-            print(f"[{i}/{len(sets)}] {s.key}: saved result has broken LaTeX from an older version, redoing", flush=True)
+        if not path.exists():
+            return True
+        if path.with_suffix(".raw.txt").exists() or not damaged(json.loads(path.read_text())):
+            return False  # already extracted on an earlier run
+        print(f"{s.key}: saved result has broken LaTeX from an older version, redoing", flush=True)
+        return True
+
+    def one(i: int, s: PdfSet) -> str:
+        """Extract one round. Returns done / skipped / failed / busy / offline."""
+        if stop.is_set():
+            return "skipped"
+        tag = f"[{i}/{len(sets)}] {s.key}"
         try:
             probs = _load(f, s.problems_url)
             sols = _load(f, s.solutions_url) if s.solutions_url and s.solutions_url != s.problems_url else None
-        except httpx.TransportError as e:  # no internet / DNS hiccup: skip, retried on the next run
-            failed += 1
-            offline_in_a_row += 1
-            print(f"[{i}/{len(sets)}] {s.key}: couldn't download the PDF ({e})", flush=True)
-            if offline_in_a_row >= 3:
-                print("\nStopping: three downloads in a row failed. Check the internet connection and run the "
-                      "same command again; finished rounds are kept.")
-                break
-            time.sleep(5)
-            continue
-        offline_in_a_row = 0
+        except httpx.TransportError as e:  # no internet / DNS hiccup: retried on the next run
+            print(f"{tag}: couldn't download the PDF ({e})", flush=True)
+            return "offline"
         if not probs:
-            print(f"[{i}/{len(sets)}] {s.key}: problems PDF missing, skipped")
-            continue
+            print(f"{tag}: problems PDF missing, skipped", flush=True)
+            return "skipped"
         try:
             messages = build_messages(s, render_pages(probs), render_pages(sols) if sols else [])
-            text, used = None, None
+            text, used, last_busy = None, None, None
             for m in models:
                 try:
                     # Busy models in a list are skipped right away; only the last one is retried.
@@ -310,42 +315,61 @@ def run(a, client: httpx.Client | None = None, fetcher: Fetcher | None = None) -
                     break
                 except ProviderBusy as e:
                     if m != models[-1]:
-                        print(f"    {m} is busy, switching to {models[models.index(m) + 1]}", flush=True)
+                        print(f"    {s.key}: {m} is busy, switching to {models[models.index(m) + 1]}", flush=True)
                     last_busy = e
             if text is None:
                 raise last_busy
             data = parse_json(text)
-        except httpx.TransportError as e:  # lost the connection to the model: skip, retried next run
-            failed += 1
-            offline_in_a_row += 1
-            print(f"[{i}/{len(sets)}] {s.key}: couldn't reach {a.provider} ({e})", flush=True)
-            if offline_in_a_row >= 3:
-                print("\nStopping: lost the connection three times in a row. Run the same command again later.")
-                break
-            time.sleep(5)
-            continue
+        except httpx.TransportError as e:
+            print(f"{tag}: couldn't reach {a.provider} ({e})", flush=True)
+            return "offline"
         except ProviderBusy as e:
-            failed += 1
-            busy_in_a_row += 1
-            print(f"[{i}/{len(sets)}] {s.key}: FAILED, {a.provider} busy ({e})", flush=True)
-            if busy_in_a_row >= 3:
-                print(f"\nStopping: {a.provider} answered {e.status} three rounds in a row. "
-                      f"That model is overloaded or unavailable right now. Try another model "
-                      f"(--list-models) or run again later; finished rounds are kept.")
-                break
-            continue
-        except Exception as e:  # keep going; the set is retried on the next run
-            failed += 1
-            print(f"[{i}/{len(sets)}] {s.key}: FAILED {e}", flush=True)
-            continue
-        busy_in_a_row = 0
+            print(f"{tag}: FAILED, {a.provider} busy ({e})", flush=True)
+            return "busy"
+        except Exception as e:  # retried on the next run
+            print(f"{tag}: FAILED {e}", flush=True)
+            return "failed"
         data["_provider"] = f"{a.provider}:{used}"
+        path = out_dir / f"{s.key}.json"
         # Keep the reply verbatim so parser fixes can be re-applied without calling the model again.
         path.with_suffix(".raw.txt").write_text(json.dumps({"provider": data["_provider"], "text": text}))
         path.write_text(json.dumps(data, ensure_ascii=False, indent=1))
-        done += 1
-        print(f"[{i}/{len(sets)}] {s.key}: {len(data['problems'])} problems", flush=True)
+        print(f"{tag}: {len(data['problems'])} problems", flush=True)
         time.sleep(a.delay)
+        return "done"
+
+    pending = [] if getattr(a, "collect_only", False) else [(i, s) for i, s in enumerate(sets, 1) if todo(s)]
+    workers = max(1, getattr(a, "workers", 1) or 1)
+    if pending:
+        print(f"{len(pending)} rounds to extract with {workers} at a time. Ctrl-C stops and keeps what's finished.", flush=True)
+    def job(i: int, s: PdfSet) -> None:
+        if stop.is_set():
+            return
+        r = one(i, s)
+        with lock:  # tally here, so the next round in line already sees a stop
+            if r == "done":
+                counts["done"] += 1
+                counts["busy"] = counts["offline"] = 0
+            elif r == "failed":
+                counts["failed"] += 1
+            elif r in ("busy", "offline"):
+                counts["failed"] += 1
+                counts[r] += 1
+            if (counts["busy"] >= 3 or counts["offline"] >= 3) and not stop.is_set():
+                why = "the model kept answering 'busy'" if counts["busy"] >= 3 else "the connection kept failing (check the internet)"
+                print(f"\nStopping: {why}. Run the same command again later; finished rounds are kept.", flush=True)
+                stop.set()
+
+    pool = ThreadPoolExecutor(max_workers=workers)
+    try:
+        for fut in as_completed([pool.submit(job, i, s) for i, s in pending]):
+            fut.result()
+    except KeyboardInterrupt:
+        print("\nStopping: letting the rounds in progress finish, then saving everything...", flush=True)
+        stop.set()
+    finally:
+        pool.shutdown(wait=True, cancel_futures=True)
+    done, failed = counts["done"], counts["failed"]
 
     # Rebuild work/<source>.jsonl from every saved result (this run's and earlier ones).
     per_source: dict[str, list] = {}

@@ -127,6 +127,9 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--sources", help="comma list, default all manifests")
     s.add_argument("--limit", type=int, help="only the first N PDF sets (try a few first)")
     s.add_argument("--delay", type=float, default=4.0, help="seconds between requests (free tiers are rate-limited)")
+    s.add_argument("--workers", type=int, default=1, help="rounds to process at the same time (paid keys: try 4-8)")
+    s.add_argument("--collect-only", action="store_true",
+                   help="don't call the model; just rebuild work/<source>.jsonl from the rounds already finished")
     s.add_argument("--estimate", action="store_true", help="count remaining pages and estimate the cost, then exit")
     s.add_argument("--price-in", type=float, default=0.10, help="$ per million input tokens (for --estimate)")
     s.add_argument("--price-out", type=float, default=0.40, help="$ per million output tokens (for --estimate)")
