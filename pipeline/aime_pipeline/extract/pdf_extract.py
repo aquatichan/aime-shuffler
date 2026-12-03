@@ -221,6 +221,11 @@ def to_items(s: PdfSet, data: dict, problems_pdf: bytes | None) -> list[Item]:
     items = []
     probs = data.get("problems", [])
     for p in probs:
+        # Optional fields default sensibly, so results saved by older versions still load.
+        p = {"answer": "", "solution": "", "is_proof": False, "depends_on_previous": False, "has_figure": False,
+             "figure_page": None, "figure_bbox": None, "guts_set": None, **p}
+        p["answer"] = str(p["answer"] or "")
+        p["solution"] = str(p["solution"] or "")
         flags = []
         if p["is_proof"]:
             flags.append("proof")

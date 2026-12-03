@@ -75,3 +75,14 @@ def test_notes_mention_only_named_problems():
     assert not notes_mention(notes, 2) and not notes_mention(notes, 1)
     assert notes_mention("Problems 5-8 have unreadable fractions", 6)
     assert not notes_mention("", 1)
+
+
+def test_two_builds_in_the_same_minute(tmp_path):
+    from pathlib import Path
+    from aime_pipeline.build import bundle
+    from aime_pipeline.model import write_jsonl
+    src = tmp_path / "hf.jsonl"
+    write_jsonl(src, [Item(id="aime-2020-I-01", source="hf", contest="AIME", year=2020, season="I", number=1,
+                           statement="S", answer="001", answer_format="integer_0_999")])
+    bundle.build([src], tmp_path / "dist")
+    bundle.build([src], tmp_path / "dist")  # used to fail: table meta already exists

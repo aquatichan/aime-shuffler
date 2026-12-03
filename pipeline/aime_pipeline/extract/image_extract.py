@@ -257,9 +257,10 @@ def run(a, client: httpx.Client | None = None, fetcher: Fetcher | None = None) -
     if a.list_models:
         list_models(a.provider)
         return
-    if not a.model and not getattr(a, "estimate", False):
+    offline_only = getattr(a, "estimate", False) or getattr(a, "collect_only", False)  # no model calls
+    if not a.model and not offline_only:
         raise SystemExit("Pick a model with --model (see --list-models).")
-    base, key = endpoint(a.provider) if not getattr(a, "estimate", False) else ("", None)
+    base, key = endpoint(a.provider) if not offline_only else ("", None)
     # "--model a,b,c": when one model is overloaded, the next one takes the round.
     models = [m.strip() for m in (a.model or "").split(",") if m.strip()]
     names = a.sources.split(",") if a.sources else [*DISCOVERERS, "arml"]

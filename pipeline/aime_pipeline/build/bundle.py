@@ -104,6 +104,7 @@ def build(paths: list[Path], dist: Path) -> Path:
     version = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M")
     dist.mkdir(parents=True, exist_ok=True)
     out = dist / f"problems-{version}.sqlite"
+    out.unlink(missing_ok=True)  # a second build within the same minute replaces the first
     con = sqlite3.connect(out)
     con.executescript(DDL)
 

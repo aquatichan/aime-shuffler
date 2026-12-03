@@ -184,3 +184,20 @@ def test_parallel_workers_and_collect_only(tmp_path, monkeypatch):
     a.collect_only = True
     X.run(a, client=never, fetcher=object())
     assert len((tmp_path / "cmimc.jsonl").read_text().splitlines()) == 8
+
+
+def test_collect_only_needs_no_model_or_key(tmp_path, monkeypatch):
+    pdf = tiny_pdf(1)
+    s = PdfSet("hmmt", "HMMT February", 2015, "feb", "geo", "https://example.org/p.pdf")
+    monkeypatch.setattr(X, "WORK", tmp_path)
+    monkeypatch.setattr(X, "read_manifest", lambda name: [s] if name == "hmmt" else [])
+    monkeypatch.setattr(X, "_load", lambda f, url: pdf if url else None)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    import aime_pipeline.extract.pdf_extract as P
+    monkeypatch.setattr(P, "WORK", tmp_path)
+    (tmp_path / "extracted").mkdir()
+    (tmp_path / "extracted" / f"{s.key}.json").write_text(json.dumps(
+        {"problems": [{"number": 1, "statement": "x", "answer": "3"}], "notes": "", "_provider": "openai:m"}))
+    a = SimpleNamespace(provider="openai", model=None, list_models=False, sources=None, limit=None, delay=0, collect_only=True)
+    X.run(a, client=object(), fetcher=object())
+    assert len((tmp_path / "hmmt.jsonl").read_text().splitlines()) == 1
