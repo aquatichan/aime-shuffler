@@ -217,9 +217,29 @@ def notes_mention(notes: str, number: int) -> bool:
     return False
 
 
+def figure_box(problems_pdf: bytes, page: int, bbox, pickers: dict) -> list[float] | None:
+    """Where to crop a problem's figure. Diagram regions found in the PDF itself win; the
+    model's box only says which region is meant. Pages with no drawing objects (scans)
+    fall back to the model's box as given."""
+    from .figures import PagePicker, drawing_regions, normalize_hint
+
+    if page not in pickers:
+        try:
+            pickers[page] = PagePicker(drawing_regions(problems_pdf, page), set())
+        except Exception:
+            pickers[page] = PagePicker([], set())
+    picker = pickers[page]
+    hint = normalize_hint(bbox) if bbox else None
+    if picker.regions:
+        box = picker.pick(hint)
+        return list(box) if box else None
+    return list(hint) if hint else None
+
+
 def to_items(s: PdfSet, data: dict, problems_pdf: bytes | None) -> list[Item]:
     items = []
-    probs = data.get("problems", [])
+    probs = sorted(data.get("problems", []), key=lambda p: p.get("number") or 0)
+    pickers: dict = {}
     for p in probs:
         # Optional fields default sensibly, so results saved by older versions still load.
         p = {"answer": "", "solution": "", "is_proof": False, "depends_on_previous": False, "has_figure": False,
@@ -254,9 +274,10 @@ def to_items(s: PdfSet, data: dict, problems_pdf: bytes | None) -> list[Item]:
             confidence=0.8 if s.year >= 2006 else 0.6,
             flags=flags,
         )
-        if p["has_figure"] and p["figure_page"] and p["figure_bbox"] and problems_pdf:
+        if p["has_figure"] and problems_pdf:
             rel = f"assets/{it.id}.png"
-            if crop_figure(problems_pdf, p["figure_page"], p["figure_bbox"], WORK / rel):
+            box = figure_box(problems_pdf, int(p["figure_page"]), p["figure_bbox"], pickers) if p["figure_page"] else None
+            if box and crop_figure(problems_pdf, int(p["figure_page"]), box, WORK / rel):
                 it.figures.append(rel)
             else:
                 it.flags.append("figure_missing")
