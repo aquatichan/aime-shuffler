@@ -30,8 +30,10 @@ function load(file) {
 const RAW = /\\(frac|dfrac|sqrt|cdot|times|le|ge|leq|geq|neq|angle|triangle|pi|theta|alpha|beta|sum|prod|int|left|right|begin|end|text|mathrm|mathbf|overline|binom|lfloor|rfloor|equiv|pmod|circ|infty|ldots|cdots|qquad|quad|textbf|boxed|in|cap|cup|subseteq|log|sin|cos|tan)\b/;
 const problems = [];
 const tally = {};
+const failures = [];  // for JSON_OUT: every (problem, part) that didn't render
 function note(kind, id, where, sample) {
   (tally[kind] = tally[kind] || []).push(`${id} [${where}] ${sample.replace(/\s+/g, " ").slice(0, 160)}`);
+  failures.push({ id, where, kind });
 }
 
 for (const file of process.argv.slice(2)) problems.push(...load(file));
@@ -57,6 +59,7 @@ for (const p of problems) {
     }
   }
 }
+if (process.env.JSON_OUT) fs.writeFileSync(process.env.JSON_OUT, JSON.stringify(failures));
 console.log(`${problems.length} problems checked`);
 for (const [k, v] of Object.entries(tally)) {
   console.log(`\n== ${k}: ${v.length}`);

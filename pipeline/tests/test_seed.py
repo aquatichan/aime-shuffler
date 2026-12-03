@@ -96,3 +96,38 @@ def test_corrections_file(tmp_path):
     it = Item(id="x-1", source="hf", contest="AIME", year=2000, number=1, statement="broken")
     assert bundle.apply_corrections([it], f) == ["corrected x-1.statement"] and it.statement == "fixed"
     assert bundle.CORRECTIONS.exists()  # the real file ships with the pipeline
+
+
+def test_repair_solution_closes_math_the_scrape_left_open():
+    from aime_pipeline.sources.hf_seed import repair_solution, math_is_balanced
+    assert repair_solution(r"we get $\log_zw=060.", "060") == r"we get $\log_zw=060$."
+    assert repair_solution(r"so $11+46=\textbf{057}. Done and dusted here.", "057") \
+        == r"so $11+46=\textbf{057}$. Done and dusted here."
+    # display math closed with \] is already fine: no $ may be pushed inside it
+    assert repair_solution(r"\[= 10 \cdot \frac{3}{2} = 015\]", "015") == r"\[= 10 \cdot \frac{3}{2} = 015\]"
+    assert math_is_balanced(r"By the Triangle Inequality, $AD=20$ and \[x=1\]")
+    assert not math_is_balanced(r"then $x = 3 and more words here")
+
+
+def test_clean_zuom_solution_strips_heading_and_signature():
+    from aime_pipeline.sources.hf_seed import clean_zuom_solution
+    body, author = clean_zuom_solution(r"Solution 2 By the Triangle Inequality, $AD = 20$, so the answer is $020$. ~someone", "020")
+    assert body.startswith("By the Triangle Inequality") and author == "someone"
+    # an opener that can't be closed safely is dropped rather than left to swallow the rest
+    assert "$" not in clean_zuom_solution(r"Then $x = {3 and so on", "003")[0]
+
+
+def test_attach_zuom_matches_by_number_and_text():
+    from aime_pipeline.sources.hf_seed import attach_zuom
+    it = Item(id="aime-2006-II-02", source="hf", contest="AIME", year=2006, season="II", number=2,
+              statement="The lengths of the sides of a triangle with positive area are log 75 and log 12",
+              answer="893", answer_format="integer_0_999")
+    rows = [
+        {"Year": 2006, "Part": "II", "Problem Number": 2,
+         "Question": "The lengths of the sides of a triangle with positive area are log 75 and log 12",
+         "Solution": ["By the Triangle Inequality, $n < 900$, giving $893$.", "By the Triangle Inequality, $n < 900$, giving $893$."]},
+        {"Year": 2006, "Part": "II", "Problem Number": 2, "Question": "Something unrelated entirely about dice",
+         "Solution": ["Wrong problem $1$."]},
+    ]
+    assert attach_zuom({it.id: it}, rows) == 1
+    assert len(it.solutions) == 1 and "Triangle Inequality" in it.solutions[0].body

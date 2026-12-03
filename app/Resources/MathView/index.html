@@ -76,6 +76,8 @@
       // Array column specs: KaTeX has no @{...} / !{...} spacing columns.
       .replace(/\\begin\{array\}\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}/g,
                (m, spec) => "\\begin{array}{" + spec.replace(/[@!]\{(?:[^{}]|\{[^{}]*\})*\}/g, "") + "}")
+      // "\\ [1ex]": KaTeX only takes the spacing argument right after the row break.
+      .replace(/\\\\\s+\[(-?[\d.]+\s*(?:ex|em|pt|mm|cm|mu))\]/g, "\\\\[$1]")
       // A row break that lost a backslash before \hline ("\ \hline").
       .replace(/(^|[^\\])\\\s+\\hline/g, "$1\\\\ \\hline")
       // LaTeX lists -> Markdown lists.
@@ -97,6 +99,15 @@
   // A run of text outside $...$ that is plainly math ("\frac{1}{2}", "x^2+\sqrt3"): wrap it so it renders.
   const BARE_MATH = /(\\(?:frac|dfrac|tfrac|sqrt|cdot|times|leq?|geq?|neq|pi|theta|angle|binom|lfloor|rfloor|lceil|rceil|equiv|infty|ldots|cdots|sum|prod|log|sin|cos|tan|circ|pmod|overline|mathbf|mathrm|left|right)\b(?:[^\n$@]|@@(?!MATH))*?)(?=$|\n|@@MATH|[.,;:!?](?:\s|$)(?![^\n]*\\(?:frac|sqrt|cdot)))/g;
 
+  // Display math with alignment points or row breaks but no environment: give it one.
+  function alignIfNeeded(body) {
+    if (/\\begin\{/.test(body)) return body;
+    if (/(^|[^\\])&/.test(body) || /\\\\/.test(body.trim().replace(/\\\\$/, ""))) {
+      return "\\begin{aligned}" + body + "\\end{aligned}";
+    }
+    return body;
+  }
+
   // Protect math from markdown-it: swap $..$ / $$..$$ / \(..\) / \[..\] / bare display
   // environments for placeholders, render Markdown, then put the math back for KaTeX.
   const md = window.markdownit({ html: false, linkify: true, breaks: false });
@@ -104,16 +115,21 @@
     const stash = [];
     const keep = (m) => { stash.push(m); return "@@MATH" + (stash.length - 1) + "@@"; };
     let s = normalizeTeX(src)
-      .replace(/\$\$[\s\S]+?\$\$/g, keep)
-      .replace(/\\\[[\s\S]+?\\\]/g, keep)
-      .replace(/\\\([\s\S]+?\\\)/g, keep)
-      .replace(/(^|[^\\])\$((?:\\\$|[^$\n])+?)\$/g, (m, pre, body) => pre + keep("$" + body + "$"))
+      .replace(/\$\$([\s\S]+?)\$\$/g, (m, body) => keep("$$" + alignIfNeeded(body) + "$$"))
+      // \[ ... \] but not a row break with spacing ("\\[1ex]").
+      .replace(/(?<!\\)\\\[([\s\S]+?)(?<!\\)\\\]/g, (m, body) => keep("$$" + alignIfNeeded(body) + "$$"))
+      .replace(/(?<!\\)\\\([\s\S]+?(?<!\\)\\\)/g, keep)
+      // Inline math that holds an alignment or display environment can only render as display math.
+      .replace(/(^|[^\\])\$((?:\\\$|[^$\n])+?)\$/g, (m, pre, body) =>
+        pre + keep(/\\begin\{(align|gather|equation|multline)|(^|[^\\])&/.test(body) ? "$$" + alignIfNeeded(body) + "$$" : "$" + body + "$"))
       // Display environments written without $$ around them (common in AoPS sources).
       .replace(/(\$[ \t]*)?\\begin\{(align|alignat|equation|gather|multline|array|cases|matrix|pmatrix|bmatrix|vmatrix|aligned)(\*?)\}[\s\S]+?\\end\{\2\3\}([ \t]*\$)?/g,
                (m, open, env, star, close) => keep("$$" + m.slice((open || "").length, m.length - (close || "").length) + "$$"));
     s = textModeToMarkdown(s).replace(BARE_MATH, (m) => keep("$" + m.trim() + "$"));
     let html = md.render(s);
-    html = html.replace(/@@MATH(\d+)@@/g, (m, i) => escapeHTML(stash[+i]));
+    // Stashed pieces can contain other placeholders (a bare environment around inline math).
+    const restore = (t) => t.replace(/@@MATH(\d+)@@/g, (m, i) => restore(stash[+i]));
+    html = html.replace(/@@MATH(\d+)@@/g, (m, i) => escapeHTML(restore(stash[+i])));
     return html;
   }
 
