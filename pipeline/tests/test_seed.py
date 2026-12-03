@@ -86,3 +86,13 @@ def test_two_builds_in_the_same_minute(tmp_path):
                            statement="S", answer="001", answer_format="integer_0_999")])
     bundle.build([src], tmp_path / "dist")
     bundle.build([src], tmp_path / "dist")  # used to fail: table meta already exists
+
+
+def test_corrections_file(tmp_path):
+    import json
+    from aime_pipeline.build import bundle
+    f = tmp_path / "c.json"
+    f.write_text(json.dumps({"x-1": {"statement": "fixed", "why": "broken source"}}))
+    it = Item(id="x-1", source="hf", contest="AIME", year=2000, number=1, statement="broken")
+    assert bundle.apply_corrections([it], f) == ["corrected x-1.statement"] and it.statement == "fixed"
+    assert bundle.CORRECTIONS.exists()  # the real file ships with the pipeline

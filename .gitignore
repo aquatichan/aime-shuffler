@@ -1,2 +1,4 @@
 build-sim/
 build-sim.log
+app/scripts/mathcheck/node_modules/
+app/scripts/mathcheck/package-lock.json

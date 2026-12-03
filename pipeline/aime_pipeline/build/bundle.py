@@ -129,8 +129,26 @@ def apply_enrichment(items: list[Item], work: Path) -> tuple[dict[str, float], l
     return ratings, lines
 
 
+CORRECTIONS = Path(__file__).resolve().parents[2] / "corrections.json"
+
+
+def apply_corrections(items: list[Item], path: Path = CORRECTIONS) -> list[str]:
+    """Hand fixes for problems whose source text is broken: {id: {field: value, "why": ...}}."""
+    if not path.exists():
+        return []
+    fixes = json.loads(path.read_text())
+    lines = []
+    for it in items:
+        for field, value in fixes.get(it.id, {}).items():
+            if field != "why" and hasattr(it, field):
+                setattr(it, field, value)
+                lines.append(f"corrected {it.id}.{field}")
+    return lines
+
+
 def build(paths: list[Path], dist: Path) -> Path:
     items, report = merge(paths)
+    report += apply_corrections(items)
     work = paths[0].parent if paths else Path(".")
     ratings, summary = apply_enrichment(items, work)
     drops = Counter()

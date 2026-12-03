@@ -63,36 +63,89 @@
 <body>
 <div id="root"></div>
 <script>
-  // Protect math from markdown-it: swap $..$ / $$..$$ / \(..\) / \[..\] for placeholders,
-  // render markdown, then put the math back and let KaTeX render it.
+  // Sources write the same math many ways (AoPS wiki, PDF transcriptions, old LaTeX).
+  // Bring them to what KaTeX + markdown-it handle before rendering.
+  function normalizeTeX(src) {
+    return (src || "")
+      .replace(/\[asy\][\s\S]*?\[\/asy\]/gi, "")                      // figures are shown natively
+      .replace(/\\begin\{asy\}[\s\S]*?\\end\{asy\}/g, "")
+      .replace(/\\begin\{tikzpicture\}[\s\S]*?\\end\{tikzpicture\}/g, "")
+      .replace(/\\(begin|end)\{tabular\}/g, "\\$1{array}")
+      .replace(/\\(begin|end)\{eqnarray(\*?)\}/g, "\\$1{align$2}")      // KaTeX has no eqnarray
+      .replace(/\$\$\s*\\\[([\s\S]*?)\\\]\s*\$\$/g, "$$$$$1$$$$")      // $$ \[ x \] $$ -> $$ x $$
+      // Array column specs: KaTeX has no @{...} / !{...} spacing columns.
+      .replace(/\\begin\{array\}\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}/g,
+               (m, spec) => "\\begin{array}{" + spec.replace(/[@!]\{(?:[^{}]|\{[^{}]*\})*\}/g, "") + "}")
+      // A row break that lost a backslash before \hline ("\ \hline").
+      .replace(/(^|[^\\])\\\s+\\hline/g, "$1\\\\ \\hline")
+      // LaTeX lists -> Markdown lists.
+      .replace(/\\begin\{itemize\}/g, "\n\n").replace(/\\end\{itemize\}/g, "\n\n")
+      .replace(/\\begin\{enumerate\}/g, "\n\n").replace(/\\end\{enumerate\}/g, "\n\n")
+      .replace(/\s*\\item\s+/g, "\n- ");
+  }
+
+  // Text-mode LaTeX left outside math -> Markdown (applied after math is set aside).
+  function textModeToMarkdown(s) {
+    return s
+      .replace(/\\textbf\{([^{}$]*)\}/g, "**$1**")
+      .replace(/\\(?:textit|emph)\{([^{}$]*)\}/g, "*$1*")
+      .replace(/\\text\{([^{}$]*)\}/g, "$1")
+      .replace(/\\(?:qquad|quad)\b/g, " ")
+      .replace(/(^|[^\\])\\\\(?=\s|$)/g, "$1  \n");                       // \\ line break
+  }
+
+  // A run of text outside $...$ that is plainly math ("\frac{1}{2}", "x^2+\sqrt3"): wrap it so it renders.
+  const BARE_MATH = /(\\(?:frac|dfrac|tfrac|sqrt|cdot|times|leq?|geq?|neq|pi|theta|angle|binom|lfloor|rfloor|lceil|rceil|equiv|infty|ldots|cdots|sum|prod|log|sin|cos|tan|circ|pmod|overline|mathbf|mathrm|left|right)\b(?:[^\n$@]|@@(?!MATH))*?)(?=$|\n|@@MATH|[.,;:!?](?:\s|$)(?![^\n]*\\(?:frac|sqrt|cdot)))/g;
+
+  // Protect math from markdown-it: swap $..$ / $$..$$ / \(..\) / \[..\] / bare display
+  // environments for placeholders, render Markdown, then put the math back for KaTeX.
   const md = window.markdownit({ html: false, linkify: true, breaks: false });
   function renderMarkdown(src) {
     const stash = [];
     const keep = (m) => { stash.push(m); return "@@MATH" + (stash.length - 1) + "@@"; };
-    let s = (src || "")
-      .replace(/\[asy\][\s\S]*?\[\/asy\]/gi, "")              // figures are shown natively
-      .replace(/\\begin\{tikzpicture\}[\s\S]*?\\end\{tikzpicture\}/g, "")
-      .replace(/\\(begin|end)\{tabular\}/g, "\\$1{array}")
+    let s = normalizeTeX(src)
       .replace(/\$\$[\s\S]+?\$\$/g, keep)
       .replace(/\\\[[\s\S]+?\\\]/g, keep)
       .replace(/\\\([\s\S]+?\\\)/g, keep)
+      .replace(/(^|[^\\])\$((?:\\\$|[^$\n])+?)\$/g, (m, pre, body) => pre + keep("$" + body + "$"))
       // Display environments written without $$ around them (common in AoPS sources).
-      // KaTeX has no eqnarray; align takes the same rows.
-      .replace(/\\begin\{(align|alignat|equation|gather|multline|eqnarray)(\*?)\}[\s\S]+?\\end\{\1\2\}/g,
-               (m) => keep(m.replace(/\{eqnarray(\*?)\}/g, "{align$1}")))
-      .replace(/(^|[^\\])\$((?:\\\$|[^$\n])+?)\$/g, (m, pre, body) => pre + keep("$" + body + "$"));
+      .replace(/(\$[ \t]*)?\\begin\{(align|alignat|equation|gather|multline|array|cases|matrix|pmatrix|bmatrix|vmatrix|aligned)(\*?)\}[\s\S]+?\\end\{\2\3\}([ \t]*\$)?/g,
+               (m, open, env, star, close) => keep("$$" + m.slice((open || "").length, m.length - (close || "").length) + "$$"));
+    s = textModeToMarkdown(s).replace(BARE_MATH, (m) => keep("$" + m.trim() + "$"));
     let html = md.render(s);
     html = html.replace(/@@MATH(\d+)@@/g, (m, i) => escapeHTML(stash[+i]));
     return html;
   }
+
+  // AMC statements often repeat the answer choices at the end; the app shows them separately.
+  function stripChoiceLine(statement) {
+    const k = statement.search(/\\(?:textbf|textrm|text|mathrm|mbox)\s*\{\s*\(A\)/);
+    if (k <= 0) return statement;
+    // Also drop a "$" / "$$" / "\[" that opens the choices on the same line (never one that
+    // closes an equation on an earlier line).
+    let cut = k;
+    const lineStart = statement.lastIndexOf("\n", k - 1) + 1;
+    const before = statement.slice(lineStart, k);
+    if (/^\s*(\$\$?|\\\[)?\s*$/.test(before)) cut = lineStart;
+    else { const m = before.match(/(\$\$?|\\\[)[ \t]*$/); if (m) cut = k - m[0].length; }
+    const head = statement.slice(0, cut).trimEnd();
+    return head.length > 20 ? head : statement;
+  }
+
+  function choiceMarkdown(v) {
+    v = (v || "").replace(/\\+\s*$/, "").trim();                       // a stray trailing "\"
+    const plain = v.replace(/\\text\{([^{}]*)\}/g, "$1").replace(/\\ /g, " ");
+    // Words, not math ("The product of the zeros of P"): show as text.
+    if (/[A-Za-z]{3,}\s+[A-Za-z]{2,}/.test(plain) && !/\\(?!text)[a-zA-Z]|[\^_]/.test(v)) return plain;
+    return "$" + v + "$";
+  }
+
   function escapeHTML(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function typeset(el) {
     renderMathInElement(el, {
       delimiters: [
         { left: "$$", right: "$$", display: true }, { left: "\\[", right: "\\]", display: true },
         { left: "$", right: "$", display: false }, { left: "\\(", right: "\\)", display: false },
-        ...["align", "alignat", "equation", "gather", "multline"].flatMap((e) => [e, e + "*"]).map((e) =>
-          ({ left: "\\begin{" + e + "}", right: "\\end{" + e + "}", display: true })),
       ],
       throwOnError: false, strict: "ignore",
       // Commands from AoPS/AIME sources that KaTeX doesn't define.
@@ -114,10 +167,11 @@
   function renderProblem(p) {
     let h = "";
     if (p.showStatement) {
-      h += `<div class="statement">${renderMarkdown(p.statement)}</div>`;
+      const statement = p.choices && p.choices.length ? stripChoiceLine(p.statement) : p.statement;
+      h += `<div class="statement">${renderMarkdown(statement)}</div>`;
       if (p.choices && p.choices.length) {
         h += `<div class="choices">` + p.choices.map(([k, v]) =>
-          `<div class="choice"><b>(${escapeHTML(k)})</b> ${renderMarkdown("$" + v + "$")}</div>`).join("") + `</div>`;
+          `<div class="choice"><b>(${escapeHTML(k)})</b> ${renderMarkdown(choiceMarkdown(v))}</div>`).join("") + `</div>`;
       }
       if (p.figure) h += `<img class="figure" src="${p.figure}" alt="Figure">`;
     }
