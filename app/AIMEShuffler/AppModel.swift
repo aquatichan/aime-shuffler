@@ -12,7 +12,7 @@ import SwiftUI
     var practice: PracticeModel?
     var mock: MockSession?
     /// What the detail area shows: the practice/mock screen or the list of all problems.
-    enum Screen { case practice, problems }
+    enum Screen { case practice, problems, stats }
     var screen: Screen = .practice
     var emptyFilterMessage: String?
     var modelContext: ModelContext? {
@@ -149,6 +149,13 @@ import SwiftUI
         practice = nil
         screen = .practice
         mock = MockSession(test: test, store: store, app: self)
+    }
+
+    /// Go to a screen from the sidebar. An open mock is left running (resume it from the sidebar),
+    /// so the detail column never shows something other than what was picked.
+    func show(_ s: Screen) {
+        if mock != nil { closeMock() }
+        screen = s
     }
 
     func closeMock() {

@@ -32,6 +32,8 @@ struct RootView: View {
                     }
                 } else if app.screen == .problems {
                     ProblemListView()
+                } else if app.screen == .stats {
+                    StatsScreen()
                 } else if let m = app.mock {
                     MockExamView(session: m).id(ObjectIdentifier(m.test))
                 } else if let p = app.practice {
@@ -55,7 +57,7 @@ struct RootView: View {
                     ToolbarItem(placement: .primaryAction) {
                         Button { app.shuffle() } label: { Label("Shuffle", systemImage: "shuffle") }
                     }
-                    if app.screen == .problems, app.practice != nil {
+                    if app.screen != .practice, app.practice != nil {
                         ToolbarItem(placement: .navigation) {
                             Button { app.screen = .practice } label: { Label("Back to problem", systemImage: "chevron.backward") }
                         }
@@ -166,10 +168,10 @@ struct FilterSidebar: View {
             }
             Section {
                 Button { app.openToday(); onNavigate() } label: { Label("Problem of the day", systemImage: "calendar") }
-                Button { app.screen = .problems; onNavigate() } label: {
+                Button { app.show(.problems); onNavigate() } label: {
                     Label("All problems", systemImage: "list.bullet.rectangle")
                 }
-                .fontWeight(app.screen == .problems ? .semibold : .regular)
+                .fontWeight(app.screen == .problems && app.mock == nil ? .semibold : .regular)
                 let due = app.reviewQueue()
                 Button {
                     if let id = due.first { app.open(id: id); onNavigate() }
@@ -185,7 +187,8 @@ struct FilterSidebar: View {
                     }
                 }
                 .disabled(due.isEmpty)
-                NavigationLink { StatsView(attempts: attempts) } label: { Label("Stats", systemImage: "chart.xyaxis.line") }
+                Button { app.show(.stats); onNavigate() } label: { Label("Stats", systemImage: "chart.xyaxis.line") }
+                    .fontWeight(app.screen == .stats && app.mock == nil ? .semibold : .regular)
             }
             MockSidebarSection(showSetup: $showMockSetup)
             if !attempts.isEmpty {

@@ -1,5 +1,6 @@
 import AIMECore
 import SwiftUI
+import SwiftData
 
 struct SettingsView: View {
     @Environment(AppModel.self) private var app
@@ -167,6 +168,15 @@ struct SettingsView: View {
     }
 }
 
+/// Stats as a screen of its own in the detail column.
+struct StatsScreen: View {
+    @Query(sort: \Attempt.date) private var attempts: [Attempt]
+
+    var body: some View {
+        NavigationStack { StatsView(attempts: attempts) }
+    }
+}
+
 struct StatsView: View {
     let attempts: [Attempt]
 
@@ -187,10 +197,27 @@ struct StatsView: View {
                     row(b.label, xs)
                 }
             }
+            Section("By topic") {
+                let tagged = finals.filter { !$0.topics.isEmpty }
+                if tagged.isEmpty {
+                    Text("No topic-tagged problems attempted yet.").foregroundStyle(.secondary)
+                } else {
+                    ForEach(MathTopic.allCases, id: \.self) { t in
+                        let xs = tagged.filter { $0.topics.contains(t.rawValue) }
+                        if !xs.isEmpty { row(t.rawValue, xs) }
+                    }
+                }
+            }
             Section("By source") {
                 ForEach(Array(Set(finals.map(\.source))).sorted(), id: \.self) { s in
                     row(s.uppercased(), finals.filter { $0.source == s })
                 }
+            }
+        }
+        .overlay {
+            if attempts.isEmpty {
+                ContentUnavailableView("No attempts yet", systemImage: "chart.xyaxis.line",
+                                       description: Text("Solve a few problems and your stats show up here."))
             }
         }
         .navigationTitle("Stats")
