@@ -383,9 +383,9 @@ struct MockSidebarSection: View {
     var body: some View {
         Section("Mock AIME") {
             if let open = tests.first(where: { $0.finished == nil }) {
-                Button("Resume: \(open.title)") { app.openMock(open) }
+                Button { app.openMock(open) } label: { Label("Resume: \(open.title)", systemImage: "play.circle") }
             } else {
-                Button("New mock AIME…") { showSetup = true }
+                Button { showSetup = true } label: { Label("New mock AIME…", systemImage: "timer") }
             }
             ForEach(tests.filter { $0.finished != nil }.prefix(6)) { t in
                 Button { app.openMock(t) } label: {

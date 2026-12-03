@@ -7,27 +7,28 @@ import SwiftUI
 struct ProblemPane: View {
     @Bindable var practice: PracticeModel
     var showSolutionsInline = true
+    @Environment(\.horizontalSizeClass) private var hSize
 
     private var problem: Problem { practice.problem }
 
     var body: some View {
         VStack(spacing: 0) {
             header
-                .padding(.horizontal)
-                .padding(.top, 12)
-                .padding(.bottom, 6)
+                .padding(.horizontal, hSize == .compact ? 14 : 20)
+                .padding(.top, hSize == .compact ? 8 : 14)
+                .padding(.bottom, 4)
             MathWebView(content: .problem(practice.page(showSolutions: showSolutionsInline)),
                         scrollsInternally: true, onLink: practice.handleLink)
-            Divider()
             AnswerBox(problem: problem, practice: practice)
-                .padding(12)
         }
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Text(problem.title).font(.title3.weight(.semibold)).lineLimit(1).truncationMode(.middle)
+                Text(problem.title)
+                    .font(hSize == .compact ? .headline : .title3.weight(.semibold))
+                    .lineLimit(1).truncationMode(.middle)
                 Spacer(minLength: 8)
                 TimerLabel(start: practice.startedAt, stopped: practice.finishedAt)
             }
@@ -158,51 +159,136 @@ struct FigureView: View {
     }
 }
 
+/// The bar under the problem: answer field, Submit, Reveal, and the verdict.
 struct AnswerBox: View {
     let problem: Problem
     @Bindable var practice: PracticeModel
     @FocusState private var focused: Bool
 
+    private var canSubmit: Bool {
+        !practice.answerText.trimmingCharacters(in: .whitespaces).isEmpty && practice.finishedAt == nil
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
+        VStack(alignment: .leading, spacing: 10) {
+            if let v = practice.verdict {
+                VerdictBanner(verdict: v, askAI: practice.askAIToJudge)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+            HStack(spacing: 8) {
                 TextField(placeholder, text: $practice.answerText)
-                    .textFieldStyle(.roundedBorder)
+                    .textFieldStyle(.plain)
                     .font(.title3.monospacedDigit())
+                    .padding(.horizontal, 12).padding(.vertical, 8)
+                    .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 10))
+                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(focused ? Color.accentColor.opacity(0.6) : .clear))
                     .focused($focused)
-                    .onSubmit { practice.submit() }
+                    .onSubmit(submit)
                     #if os(iOS)
                     .keyboardType(problem.answerFormat == .integer0to999 ? .numberPad : .default)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
                     #endif
                     .disabled(practice.finishedAt != nil)
-                Button("Submit") { practice.submit() }
-                    .keyboardShortcut(.return, modifiers: .command)
-                    .buttonStyle(.borderedProminent)
-                    .disabled(practice.answerText.trimmingCharacters(in: .whitespaces).isEmpty || practice.finishedAt != nil)
-                if !practice.solutionsRevealed {
-                    Button("Reveal") { practice.revealSolutions() }
-                        .help("Show the answer and solutions (⌘E)")
+                Button(action: submit) {
+                    Text("Submit").fontWeight(.semibold).padding(.horizontal, 4)
                 }
-            }
-            if let v = practice.verdict {
-                switch v {
-                case .correct: Label("Correct", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
-                case .incorrect: Label("Not quite. You can try again or reveal the solutions.", systemImage: "xmark.circle.fill").foregroundStyle(.red)
-                case .undetermined:
-                    HStack {
-                        Label("Can't check this form automatically.", systemImage: "questionmark.circle")
-                        Button("Ask AI to judge") { practice.askAIToJudge() }
-                    }.foregroundStyle(.orange)
+                .keyboardShortcut(.return, modifiers: .command)
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .disabled(!canSubmit)
+                if !practice.solutionsRevealed {
+                    Button { practice.revealSolutions() } label: {
+                        Label("Reveal", systemImage: "eye")
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                    .help("Show the answer and solutions (⌘E)")
                 }
             }
         }
+        .padding(.horizontal, 14).padding(.vertical, 10)
+        .background(.bar)
+        .overlay(alignment: .top) { Divider() }
+        .animation(.snappy, value: practice.verdict)
+        .sensoryFeedback(trigger: practice.verdict) { _, new in
+            if new == .correct { return SensoryFeedback.success }
+            if new == .incorrect { return SensoryFeedback.error }
+            return nil
+        }
+        .onChange(of: practice.answerText) { _, _ in
+            // A new guess clears the old "not quite".
+            if practice.verdict == .incorrect { practice.verdict = nil }
+        }
+        #if os(iOS)
+        .toolbar {
+            // The number pad has no return key: give it Submit and a way to close it.
+            ToolbarItemGroup(placement: .keyboard) {
+                Button("Hide") { focused = false }
+                Spacer()
+                Button("Submit", action: submit).fontWeight(.semibold).disabled(!canSubmit)
+            }
+        }
+        #endif
+    }
+
+    private func submit() {
+        guard canSubmit else { return }
+        practice.submit()
+        if practice.verdict == .correct { focused = false }
     }
 
     private var placeholder: String {
         switch problem.answerFormat {
-        case .integer0to999: "Answer (000–999)"
+        case .integer0to999: "Answer, 000–999"
         case .choice: "Letter or value"
         default: "Answer (LaTeX ok, e.g. \\frac{3}{7})"
+        }
+    }
+}
+
+struct VerdictBanner: View {
+    let verdict: AnswerVerdict
+    var askAI: () -> Void
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: symbol)
+                .font(.title3)
+                .symbolEffect(.bounce, value: verdict)
+            Text(message).font(.callout.weight(.medium))
+            Spacer(minLength: 0)
+            if verdict == .undetermined {
+                Button("Ask AI to judge", action: askAI).buttonStyle(.bordered).controlSize(.small)
+            }
+        }
+        .foregroundStyle(color)
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
+    }
+
+    private var symbol: String {
+        switch verdict {
+        case .correct: "checkmark.circle.fill"
+        case .incorrect: "xmark.circle.fill"
+        case .undetermined: "questionmark.circle.fill"
+        }
+    }
+
+    private var message: String {
+        switch verdict {
+        case .correct: "Correct! Solutions are open below."
+        case .incorrect: "Not quite. Try again, or reveal the solutions."
+        case .undetermined: "This answer form can't be checked automatically."
+        }
+    }
+
+    private var color: Color {
+        switch verdict {
+        case .correct: .green
+        case .incorrect: .red
+        case .undetermined: .orange
         }
     }
 }

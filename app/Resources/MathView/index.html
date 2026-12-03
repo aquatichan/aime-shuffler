@@ -35,16 +35,19 @@
   details.thinking summary { cursor: pointer; }
   .boardlink { display: inline-block; margin-top: 4px; font-size: 0.85em; padding: 3px 10px;
     border: 1px solid var(--border); border-radius: 999px; text-decoration: none; }
-  body.page #root { padding: 4px 18px 28px; }
-  body.page .statement { font-size: 1.08em; }
-  .choices { margin: 10px 0 4px; display: grid; gap: 4px; }
-  .choice { display: flex; gap: 8px; align-items: baseline; }
+  body.page #root { padding: 6px 20px 32px; max-width: 46em; margin: 0 auto; }
+  body.page .statement { font-size: 1.1em; line-height: 1.65; }
+  @media (max-width: 500px) { body.page #root { padding: 4px 14px 24px; } body.page .statement { font-size: 1.04em; } }
+  .choices { margin: 14px 0 6px; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(8.5em, 1fr)); }
+  .choice { display: flex; gap: 8px; align-items: baseline; background: var(--card); border-radius: 10px; padding: 6px 10px; }
+  .choice b { color: var(--muted); font-weight: 600; }
   .choice p { margin: 0; }
-  img.figure { display: block; max-width: 100%; max-height: 360px; margin: 12px auto; border-radius: 6px; background: #fff; }
-  hr { border: 0; border-top: 1px solid var(--border); margin: 18px 0; }
-  h3 { font-size: 1em; margin: 0 0 8px; }
+  img.figure { display: block; max-width: 100%; max-height: 360px; margin: 16px auto; padding: 12px;
+    border: 1px solid var(--border); border-radius: 12px; background: #fff; box-sizing: border-box; }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 24px 0 18px; }
+  h3 { font-size: 0.8em; margin: 0 0 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
   .muted { color: var(--muted); }
-  details.solution { background: var(--card); border-radius: 10px; padding: 10px 14px; margin: 10px 0; }
+  details.solution { background: var(--card); border-radius: 12px; padding: 12px 16px; margin: 12px 0; }
   details.solution summary { cursor: pointer; font-weight: 600; margin-bottom: 6px; }
   .solbody { font-size: 0.96em; }
   details.solution.ai { border: 1px dashed var(--border); }

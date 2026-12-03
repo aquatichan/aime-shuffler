@@ -12,11 +12,14 @@ struct RootView: View {
     @State private var showMockSetup = false
     @AppStorage("aiPanelVisible") private var aiPanelVisible = true
     @State private var sidebar: NavigationSplitViewVisibility = .automatic
+    /// On iPhone the split view is one stack; start on the problem, with the menu one tap back.
+    @State private var compactColumn: NavigationSplitViewColumn = .detail
 
     var body: some View {
-        NavigationSplitView(columnVisibility: $sidebar) {
-            FilterSidebar(showSettings: $showSettings, showImporter: $showImporter, showMockSetup: $showMockSetup)
-                .navigationSplitViewColumnWidth(min: 180, ideal: 250, max: 420)
+        NavigationSplitView(columnVisibility: $sidebar, preferredCompactColumn: $compactColumn) {
+            FilterSidebar(showSettings: $showSettings, showImporter: $showImporter, showMockSetup: $showMockSetup,
+                          onNavigate: { compactColumn = .detail })
+                .navigationSplitViewColumnWidth(min: 180, ideal: 240, max: 400)
         } detail: {
             Group {
                 if let err = app.storeError {
@@ -85,7 +88,8 @@ struct RootView: View {
             app.modelContext = context
             Task { await app.reachability.probe() }
         }
-        .onOpenURL { app.handle(url: $0) }
+        .onOpenURL { app.handle(url: $0); compactColumn = .detail }
+        .onChange(of: app.mock != nil) { _, inMock in if inMock { compactColumn = .detail } }
         .onChange(of: scenePhase) { _, phase in
             // Keeps the widget's precomputed days current and catches a mock whose time ran out.
             if phase == .active { app.refreshDaily(); app.mock?.tick() }
@@ -137,109 +141,77 @@ struct PracticeView: View {
     }
 }
 
+/// Navigation first; every filter lives in one sheet, summarized in a single row here.
 struct FilterSidebar: View {
     @Environment(AppModel.self) private var app
     @Binding var showSettings: Bool
     @Binding var showImporter: Bool
     @Binding var showMockSetup: Bool
+    var onNavigate: () -> Void = {}
+    @State private var showFilters = false
     @Query(sort: \Attempt.date, order: .reverse) private var attempts: [Attempt]
 
-    private let sources: [(String, String)] = [
-        ("hf", "AIME & AMC 12"), ("hmmt", "HMMT"), ("pumac", "PUMaC"),
-        ("smt", "SMT"), ("bmt", "BMT"), ("cmimc", "CMIMC"), ("mpfg", "Math Prize for Girls"), ("arml", "ARML"),
-    ]
-
     var body: some View {
-        @Bindable var settings = app.settings
         List {
-            Section("Difficulty") {
-                ForEach(Band.allCases, id: \.self) { b in
-                    Toggle(b.label, isOn: binding(for: b))
-                }
-            }
-            Section("Topics") {
-                ForEach(MathTopic.allCases, id: \.self) { t in
-                    Toggle(isOn: topicBinding(t.rawValue)) {
-                        Label(t.rawValue, systemImage: t.symbol).foregroundStyle(.primary)
+            Section {
+                Button { app.shuffle(); onNavigate() } label: { Label("Shuffle", systemImage: "shuffle") }
+                Button { showFilters = true } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Label("Filters", systemImage: "line.3.horizontal.decrease.circle")
+                        Text(FilterSheet.summary(app.settings.filter))
+                            .font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                            .padding(.leading, 28)
                     }
                 }
             }
-            Section("Sources") {
-                ForEach(sources, id: \.0) { s in
-                    Toggle(s.1, isOn: sourceBinding(s.0))
-                }
-                Toggle("Include AHSME (pre-2000)", isOn: $settings.filter.includeAHSME)
-            }
-            Section("Options") {
-                Toggle("Unseen only", isOn: $settings.unseenOnly)
-                Toggle("Integer / multiple-choice answers only", isOn: $settings.filter.aimeFormatOnly)
-                Toggle("Favor weak topics and reviews", isOn: $settings.weighted)
-                Toggle("Include unverified problems", isOn: $settings.filter.includeNeedsReview)
-            }
             Section {
-                Button { app.openToday() } label: { Label("Problem of the day", systemImage: "calendar") }
-                Button { app.screen = app.screen == .problems ? .practice : .problems } label: {
+                Button { app.openToday(); onNavigate() } label: { Label("Problem of the day", systemImage: "calendar") }
+                Button { app.screen = .problems; onNavigate() } label: {
                     Label("All problems", systemImage: "list.bullet.rectangle")
                 }
                 .fontWeight(app.screen == .problems ? .semibold : .regular)
+                let due = app.reviewQueue()
+                Button {
+                    if let id = due.first { app.open(id: id); onNavigate() }
+                } label: {
+                    HStack {
+                        Label("Review", systemImage: "arrow.counterclockwise")
+                        Spacer()
+                        if !due.isEmpty {
+                            Text("\(due.count)").font(.caption.monospacedDigit().weight(.semibold))
+                                .padding(.horizontal, 7).padding(.vertical, 1)
+                                .background(Color.accentColor.opacity(0.15), in: Capsule())
+                        }
+                    }
+                }
+                .disabled(due.isEmpty)
+                NavigationLink { StatsView(attempts: attempts) } label: { Label("Stats", systemImage: "chart.xyaxis.line") }
             }
             MockSidebarSection(showSetup: $showMockSetup)
-            Section("Review") {
-                let due = app.reviewQueue()
-                Button("Due for review (\(due.count))") {
-                    if let id = due.first { app.open(id: id) }
-                }.disabled(due.isEmpty)
-                NavigationLink("Stats") { StatsView(attempts: attempts) }
-            }
-            Section("Recent") {
-                ForEach(attempts.prefix(8)) { a in
-                    Button {
-                        app.open(id: a.problemID)
-                    } label: {
-                        HStack {
-                            Image(systemName: a.isCorrect ? "checkmark.circle" : "xmark.circle")
-                                .foregroundStyle(a.isCorrect ? .green : .red)
-                            Text(a.problemID).font(.caption.monospaced())
+            if !attempts.isEmpty {
+                Section("Recent") {
+                    ForEach(attempts.prefix(5)) { a in
+                        Button {
+                            app.open(id: a.problemID)
+                            onNavigate()
+                        } label: {
+                            HStack(spacing: 8) {
+                                Image(systemName: a.isCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
+                                    .foregroundStyle(a.isCorrect ? .green : .red)
+                                Text(a.problemID).font(.caption.monospaced()).lineLimit(1)
+                            }
                         }
-                    }.buttonStyle(.plain)
+                        .buttonStyle(.plain)
+                    }
                 }
             }
             Section {
-                if let s = app.store { Text("Bank \(s.version)").font(.caption).foregroundStyle(.secondary) }
-                Button("Import bank…") { showImporter = true }
-                Button("Settings…") { showSettings = true }
+                Button { showSettings = true } label: { Label("Settings", systemImage: "gearshape") }
+                Button { showImporter = true } label: { Label("Import bank…", systemImage: "square.and.arrow.down") }
+                if let s = app.store { Text("Bank \(s.version)").font(.caption2).foregroundStyle(.tertiary) }
             }
         }
         .navigationTitle("AIME Shuffler")
-    }
-
-    private func binding(for b: Band) -> Binding<Bool> {
-        Binding(get: { app.settings.filter.bands.isEmpty || app.settings.filter.bands.contains(b) },
-                set: { on in
-                    var bands = app.settings.filter.bands.isEmpty ? Set(Band.allCases) : app.settings.filter.bands
-                    if on { bands.insert(b) } else { bands.remove(b) }
-                    app.settings.filter.bands = bands.count == Band.allCases.count ? [] : bands
-                })
-    }
-
-    /// All on = no topic filter. Problems without topic tags only show up with no filter.
-    private func topicBinding(_ t: String) -> Binding<Bool> {
-        let all = Set(MathTopic.allCases.map(\.rawValue))
-        return Binding(get: { app.settings.filter.topics.isEmpty || app.settings.filter.topics.contains(t) },
-                       set: { on in
-                           var cur = app.settings.filter.topics.isEmpty ? all : app.settings.filter.topics
-                           if on { cur.insert(t) } else { cur.remove(t) }
-                           app.settings.filter.topics = cur == all ? [] : cur
-                       })
-    }
-
-    private func sourceBinding(_ s: String) -> Binding<Bool> {
-        let all = Set(sources.map(\.0))
-        return Binding(get: { app.settings.filter.sources.isEmpty || app.settings.filter.sources.contains(s) },
-                       set: { on in
-                           var cur = app.settings.filter.sources.isEmpty ? all : app.settings.filter.sources
-                           if on { cur.insert(s) } else { cur.remove(s) }
-                           app.settings.filter.sources = cur == all ? [] : cur
-                       })
+        .sheet(isPresented: $showFilters) { FilterSheet().environment(app) }
     }
 }
