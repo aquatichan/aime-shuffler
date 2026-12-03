@@ -128,10 +128,6 @@ def apply_enrichment(items: list[Item], work: Path) -> tuple[dict[str, float], l
     if n_top or ratings or n_sol:
         lines.append(f"AI enrichment: topics on {n_top}, difficulty ratings on {len(ratings)}, "
                      f"{n_sol} AI-written solutions")
-    tagged = sum(1 for it in items if it.topics)
-    lines.append(f"Topics: {tagged} of {len(items)} problems tagged"
-                 + ("" if tagged * 10 >= len(items) * 9 else
-                    "  (to tag the rest: aime-pipeline enrich --provider ... --tasks topics, then build again)"))
     return ratings, lines
 
 
@@ -205,6 +201,10 @@ def build(paths: list[Path], dist: Path) -> Path:
     drops = Counter()
     kept = difficulty.apply(items, drops, ai=ratings)
     report += validate(kept)
+    tagged = sum(1 for it in kept if it.topics)
+    summary.append(f"Topics: {tagged} of {len(kept)} problems tagged"
+                   + ("" if tagged * 10 >= len(kept) * 9 else
+                      "  (to tag the rest: aime-pipeline enrich --provider ... --tasks topics, then build again)"))
 
     version = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M")
     dist.mkdir(parents=True, exist_ok=True)
