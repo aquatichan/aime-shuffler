@@ -128,6 +128,10 @@ def apply_enrichment(items: list[Item], work: Path) -> tuple[dict[str, float], l
     if n_top or ratings or n_sol:
         lines.append(f"AI enrichment: topics on {n_top}, difficulty ratings on {len(ratings)}, "
                      f"{n_sol} AI-written solutions")
+    tagged = sum(1 for it in items if it.topics)
+    lines.append(f"Topics: {tagged} of {len(items)} problems tagged"
+                 + ("" if tagged * 10 >= len(items) * 9 else
+                    "  (to tag the rest: aime-pipeline enrich --provider ... --tasks topics, then build again)"))
     return ratings, lines
 
 
