@@ -70,6 +70,27 @@
       .replace(/\[asy\][\s\S]*?\[\/asy\]/gi, "")                      // figures are shown natively
       .replace(/\\begin\{asy\}[\s\S]*?\\end\{asy\}/g, "")
       .replace(/\\begin\{tikzpicture\}[\s\S]*?\\end\{tikzpicture\}/g, "")
+      .replace(/\\(?:begin|end)\{(?:center|flushleft|flushright)\}/g, "")
+      // \boxed{$x}$ (a scrape put the $ inside the braces) -> $\boxed{x}$
+      .replace(/\\boxed\{\$([^$]*?)\}\$/g, (m, x) => "$\\boxed{" + x + "}$")
+      // $$ x $ : display math whose closing $ was lost
+      // (only when the $$ don't pair up, and only the last one)
+      .replace(/^[\s\S]*$/, (t) => {
+        const dd = [...t.matchAll(/(?<!\\)\$\$/g)];
+        if (dd.length % 2 === 0) return t;
+        const at = dd[dd.length - 1].index;
+        if (at > 0 && !/\s/.test(t[at - 1])) return t;  // "$a=$$5$" is two inline pieces, not display math
+        return t.slice(0, at) + t.slice(at).replace(/^\$\$([^$]+?)(?<!\\)\$(?!\$)/, (m, x) => "$$" + x + "$$");
+      })
+      // # and % are special in KaTeX even inside \text{}
+      .replace(/\\(text|textbf|textit|mathrm)\{([^{}]*)\}/g,
+               (m, cmd, t) => "\\" + cmd + "{" + t.replace(/(?<!\\)([#%])/g, "\\$1") + "}")
+      // \hline must start a row: add the row break a transcription dropped ("6 \hline N(k)").
+      .replace(/\\hline/g, (m, off, all) => {
+        const before = all.slice(0, off).replace(/\s+$/, "");
+        if (/\\\\(\[[^\]]*\])?$|\\hline$|\\begin\{(?:array|tabular)\}\{(?:[^{}]|\{[^{}]*\})*\}$/.test(before)) return m;
+        return "\\\\ " + m;
+      })
       .replace(/\\(begin|end)\{tabular\}/g, "\\$1{array}")
       .replace(/\\(begin|end)\{eqnarray(\*?)\}/g, "\\$1{align$2}")      // KaTeX has no eqnarray
       .replace(/\$\$\s*\\\[([\s\S]*?)\\\]\s*\$\$/g, "$$$$$1$$$$")      // $$ \[ x \] $$ -> $$ x $$
@@ -97,7 +118,7 @@
   }
 
   // A run of text outside $...$ that is plainly math ("\frac{1}{2}", "x^2+\sqrt3"): wrap it so it renders.
-  const BARE_MATH = /(\\(?:frac|dfrac|tfrac|sqrt|cdot|times|leq?|geq?|neq|pi|theta|angle|binom|lfloor|rfloor|lceil|rceil|equiv|infty|ldots|cdots|sum|prod|log|sin|cos|tan|circ|pmod|overline|mathbf|mathrm|left|right)\b(?:[^\n$@]|@@(?!MATH))*?)(?=$|\n|@@MATH|[.,;:!?](?:\s|$)(?![^\n]*\\(?:frac|sqrt|cdot)))/g;
+  const BARE_MATH = /(\\(?:boxed|frac|dfrac|tfrac|sqrt|cdot|times|leq?|geq?|neq|pi|theta|angle|binom|lfloor|rfloor|lceil|rceil|equiv|infty|ldots|cdots|sum|prod|log|sin|cos|tan|circ|pmod|overline|mathbf|mathrm|left|right)\b(?:[^\n$@]|@@(?!MATH))*?)(?=$|\n|@@MATH|[.,;:!?](?:\s|$)(?![^\n]*\\(?:frac|sqrt|cdot)))/g;
 
   // Display math with alignment points or row breaks but no environment: give it one.
   function alignIfNeeded(body) {
@@ -113,7 +134,11 @@
   const md = window.markdownit({ html: false, linkify: true, breaks: false });
   function renderMarkdown(src) {
     const stash = [];
-    const keep = (m) => { stash.push(m); return "@@MATH" + (stash.length - 1) + "@@"; };
+    // \( \) nested inside other math (a table cell written as \(C\)) is an error in KaTeX.
+    const keep = (m) => {
+      stash.push(m.startsWith("$") ? m.replace(/(?<!\\)\\[()]/g, "") : m);
+      return "@@MATH" + (stash.length - 1) + "@@";
+    };
     let s = normalizeTeX(src)
       .replace(/\$\$([\s\S]+?)\$\$/g, (m, body) => keep("$$" + alignIfNeeded(body) + "$$"))
       // \[ ... \] but not a row break with spacing ("\\[1ex]").
@@ -125,6 +150,10 @@
       // Display environments written without $$ around them (common in AoPS sources).
       .replace(/(\$[ \t]*)?\\begin\{(align|alignat|equation|gather|multline|array|cases|matrix|pmatrix|bmatrix|vmatrix|aligned)(\*?)\}[\s\S]+?\\end\{\2\3\}([ \t]*\$)?/g,
                (m, open, env, star, close) => keep("$$" + m.slice((open || "").length, m.length - (close || "").length) + "$$"));
+    // A $ never closed (its closing $ was lost before a "?" or "."): close it at the end of its line.
+    s = s.replace(/(^|[^\\])\$(?=\S)([^$\n]+?)([.?!,;:]?)[ \t]*(?=\n|$)/g,
+                  (m, pre, body, punct) => body.length > 120 || body.includes("@@MATH") || !/^[A-Za-z0-9\\(|]/.test(body) ? m
+                    : pre + keep("$" + body + "$") + punct);
     s = textModeToMarkdown(s).replace(BARE_MATH, (m) => keep("$" + m.trim() + "$"));
     let html = md.render(s);
     // Stashed pieces can contain other placeholders (a bare environment around inline math).
