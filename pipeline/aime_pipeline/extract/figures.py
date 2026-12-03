@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from ..pdfium_lock import PDFIUM
+
 # Box = (x0, y0, x1, y1) as fractions of the page, origin top-left.
 Box = tuple[float, float, float, float]
 
@@ -46,9 +48,18 @@ def drawing_regions(pdf: bytes, page_number: int) -> list[Box]:
     Vector drawings (paths) are preferred; embedded images (logos, scans) are only used
     when a page has no vector drawing. Regions touching the page edge are decorations."""
     import pypdfium2 as pdfium
+
+    with PDFIUM:
+        doc = pdfium.PdfDocument(pdf)
+        try:
+            return _regions(doc, page_number)
+        finally:
+            doc.close()  # free pdfium memory while still holding the lock
+
+
+def _regions(doc, page_number: int) -> list[Box]:
     import pypdfium2.raw as R
 
-    doc = pdfium.PdfDocument(pdf)
     if not 1 <= page_number <= len(doc):
         return []
     page = doc[page_number - 1]

@@ -15,6 +15,7 @@ import json
 import re
 from pathlib import Path
 
+from ..pdfium_lock import PDFIUM
 from ..fetch import Fetcher, not_found_for
 from ..model import Item, Solution, classify_answer, extract_asy, write_jsonl
 from ..sources.tournaments import DISCOVERERS, PdfSet, read_manifest
@@ -182,23 +183,28 @@ def item_id(s: PdfSet, number: int) -> str:
 
 
 def crop_figure(pdf: bytes, page: int, bbox: list[float], out: Path) -> bool:
-    import pypdfium2 as pdfium
+    with PDFIUM:
+        import pypdfium2 as pdfium
 
-    try:
-        doc = pdfium.PdfDocument(pdf)
-        pg = doc[page - 1]
-        img = pg.render(scale=3).to_pil()
-        w, h = img.size
-        x0, y0, x1, y1 = [max(0.0, min(1.0, v)) for v in bbox]
-        pad = 0.01
-        box = (int((x0 - pad) * w), int((y0 - pad) * h), int((x1 + pad) * w), int((y1 + pad) * h))
-        if box[2] - box[0] < 20 or box[3] - box[1] < 20:
+        try:
+            doc = pdfium.PdfDocument(pdf)
+            try:
+                bitmap = doc[page - 1].render(scale=3)
+                img = bitmap.to_pil().copy()
+                bitmap.close()
+            finally:
+                doc.close()  # free pdfium memory while still holding the lock
+            w, h = img.size
+            x0, y0, x1, y1 = [max(0.0, min(1.0, v)) for v in bbox]
+            pad = 0.01
+            box = (int((x0 - pad) * w), int((y0 - pad) * h), int((x1 + pad) * w), int((y1 + pad) * h))
+            if box[2] - box[0] < 20 or box[3] - box[1] < 20:
+                return False
+            out.parent.mkdir(parents=True, exist_ok=True)
+            img.crop(box).save(out)
+            return True
+        except Exception:
             return False
-        out.parent.mkdir(parents=True, exist_ok=True)
-        img.crop(box).save(out)
-        return True
-    except Exception:
-        return False
 
 
 def notes_mention(notes: str, number: int) -> bool:

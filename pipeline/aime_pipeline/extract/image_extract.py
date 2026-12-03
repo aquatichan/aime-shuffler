@@ -35,6 +35,7 @@ import httpx
 from ..fetch import Fetcher
 from ..model import write_jsonl
 from ..sources.tournaments import DISCOVERERS, PdfSet, read_manifest
+from ..pdfium_lock import PDFIUM
 from .pdf_extract import SCHEMA, SYSTEM, WORK, _load, to_items
 
 PROVIDERS = {
@@ -61,16 +62,24 @@ def endpoint(provider: str) -> tuple[str, str | None]:
 
 def render_pages(pdf: bytes, scale: float = RENDER_SCALE) -> list[str]:
     """Each page as a base64 PNG."""
-    import pypdfium2 as pdfium
+    with PDFIUM:
+        import pypdfium2 as pdfium
 
-    out = []
-    doc = pdfium.PdfDocument(pdf)
-    for i in range(len(doc)):
-        img = doc[i].render(scale=scale).to_pil().convert("RGB")
-        buf = io.BytesIO()
-        img.save(buf, format="PNG", optimize=True)
-        out.append(base64.b64encode(buf.getvalue()).decode())
-    return out
+        out = []
+        doc = pdfium.PdfDocument(pdf)
+        try:
+            for i in range(len(doc)):
+                page = doc[i]
+                bitmap = page.render(scale=scale)
+                img = bitmap.to_pil().convert("RGB")  # a copy, independent of pdfium's buffer
+                bitmap.close()
+                page.close()
+                buf = io.BytesIO()
+                img.save(buf, format="PNG", optimize=True)
+                out.append(base64.b64encode(buf.getvalue()).decode())
+        finally:
+            doc.close()  # free pdfium memory while still holding the lock
+        return out
 
 
 def build_messages(s: PdfSet, problem_pages: list[str], solution_pages: list[str]) -> list[dict]:

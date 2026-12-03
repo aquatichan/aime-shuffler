@@ -124,6 +124,9 @@ def cmd_build(a):
 
 
 def main(argv: list[str] | None = None) -> None:
+    import faulthandler
+
+    faulthandler.enable()  # if a native library crashes, print where instead of dying silently
     p = argparse.ArgumentParser(prog="aime-pipeline")
     sub = p.add_subparsers(required=True)
 
