@@ -97,3 +97,29 @@ def test_rating_scale_and_topics():
     assert ai.clean_topics(["combo", "NT", "Geometry"]) == ["Combinatorics", "Number Theory"]
     assert ai.clean_topics("algebra") == ["Algebra"] and ai.clean_topics(["calculus"]) == []
     assert round(ai.spearman([1, 2, 3, 4], [10, 20, 30, 40]), 6) == 1.0
+
+
+def test_check_corrects_a_steady_lean(tmp_path, monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "k")
+    work = bank(tmp_path)
+    # 45 more real AIME problems so check has something to rate besides the ladder.
+    extra = [aime(n, y) for y in (2013, 2014, 2015) for n in range(1, 16)]
+    write_jsonl(work / "aime_extra.jsonl", extra)
+
+    def leaning(request):  # rates every AIME problem 3 positions too easy, tournament ones at 8
+        body = json.loads(request.content)
+        user = body["messages"][1]["content"]
+        ids = [l[1:l.index("]")] for l in user.splitlines() if l.startswith("[") and "] (" in l]
+        out = {"results": [{"id": i, "position": 8 if "hmmt" in i else int(i[-2:]) - 3} for i in ids]}
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(out)}}]})
+
+    client = httpx.Client(transport=httpx.MockTransport(leaning))
+    ai.main(args(tasks="check,difficulty", check_size=40), work, client)
+    cal = ai.calibration(work)
+    assert cal is not None and cal[1] == 40
+    assert abs(ai.calibrated(4, cal) - 7) < 0.01  # an AI "#4" is really a #7
+    out = bundle.build(sorted(work.glob("*.jsonl")), tmp_path / "dist")
+    import sqlite3
+    d = sqlite3.connect(out).execute("SELECT difficulty FROM problem WHERE id='hmmt-2015-feb-geo-10'").fetchone()[0]
+    # AI said #8, corrected to #11 (rating 5.14); blended 3:1 with the round prior for #10 (7.0) -> 5.61
+    assert abs(d - 5.61) < 0.02

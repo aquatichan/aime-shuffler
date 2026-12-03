@@ -103,14 +103,15 @@ def apply_enrichment(items: list[Item], work: Path) -> tuple[dict[str, float], l
     topics = ai.load_results(work, "topics")
     rates = ai.load_results(work, "difficulty")
     sols = ai.load_results(work, "solutions")
+    cal = ai.calibration(work)
     ratings: dict[str, float] = {}
     n_top = n_sol = 0
     for it in items:
         if (t := ai.current(topics, it)) and t.get("topics"):
             it.topics = list(t["topics"])
             n_top += 1
-        if (r := ai.current(rates, it)) and r.get("rating") is not None:
-            ratings[it.id] = float(r["rating"])
+        if (r := ai.current(rates, it)) and r.get("position") is not None:
+            ratings[it.id] = ai.position_to_rating(ai.calibrated(float(r["position"]), cal))
         if (s := ai.current(sols, it)) and s.get("ok") and not it.solutions:
             it.solutions.append(Solution(
                 body=s["solution"], author=f"AI-written ({s.get('model', 'model')}), final answer checked"))
@@ -118,6 +119,10 @@ def apply_enrichment(items: list[Item], work: Path) -> tuple[dict[str, float], l
                 it.flags.append("ai_solution")
             n_sol += 1
     lines = []
+    if cal and ratings:
+        (mx, my, k), n = cal
+        lines.append(f"Difficulty correction from {n} checked AIME problems: AI positions shifted "
+                     f"{my - mx:+.1f} and stretched x{k:.2f}")
     if n_top or ratings or n_sol:
         lines.append(f"AI enrichment: topics on {n_top}, difficulty ratings on {len(ratings)}, "
                      f"{n_sol} AI-written solutions")

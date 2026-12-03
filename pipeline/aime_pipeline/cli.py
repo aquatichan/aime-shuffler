@@ -181,6 +181,7 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--workers", type=int, default=4, help="requests at the same time")
     s.add_argument("--delay", type=float, default=0.0, help="seconds to wait after each request")
     s.add_argument("--limit", type=int, help="only the first N problems per task (try a few first)")
+    s.add_argument("--check-size", type=int, default=60, help="real AIME problems to rate per check run")
     s.add_argument("--estimate", action="store_true", help="count what's left and estimate the cost, then exit")
     s.add_argument("--price-in", type=float, default=1.25, help="$ per million input tokens (for --estimate)")
     s.add_argument("--price-out", type=float, default=10.0, help="$ per million output tokens (for --estimate)")

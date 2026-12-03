@@ -16,8 +16,10 @@ Tasks
   as real AIME problems. 5 problems per request.
 - solutions: AIME and AMC 12 problems with no solution get a worked solution. It is kept only
   if its final answer equals the official answer; up to two tries.
-- check: rates 30 real AIME problems (not the anchors) the same way as `difficulty` and prints
-  how well the result matches their real positions. Nothing is saved.
+- check: rates real AIME problems (not the anchors) the same way as `difficulty`, prints how
+  well the result matches their real positions, and saves the pairs to work/enrich/check.jsonl.
+  `build` uses them to correct a steady lean (e.g. the AI rating everything 2 positions too easy).
+  Each run checks problems not checked before; --check-size sets how many (default 60).
 """
 
 from __future__ import annotations
@@ -201,6 +203,29 @@ def answer_matches(it: Item, given: str) -> bool:
     return bool(got) and any((got.lstrip("0") or "0") == (a.lstrip("0") or "0") for a in accepted)
 
 
+def calibration(work: Path) -> "tuple[tuple[float, float, float], int] | None":
+    """(mean_ai, mean_real, scale) fitted on `check` results: the AI's positions are shifted and
+    stretched so that on real AIME problems they have the same average and spread as the true
+    numbers. None until at least 20 problems have been checked."""
+    rows = list(load_results(work, "check").values())
+    if len(rows) < 20:
+        return None
+    xs = [float(r["position"]) for r in rows]
+    ys = [float(r["actual"]) for r in rows]
+    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+    sx = (sum((x - mx) ** 2 for x in xs) / len(xs)) ** 0.5
+    sy = (sum((y - my) ** 2 for y in ys) / len(ys)) ** 0.5
+    return (mx, my, (sy / sx) if sx else 1.0), len(rows)
+
+
+def calibrated(position: float, cal) -> float:
+    """An AI position corrected with `calibration()`; unchanged when there is none."""
+    if not cal:
+        return position
+    (mx, my, k), _ = cal
+    return min(max(my + k * (position - mx), 0.0), 16.0)
+
+
 def spearman(xs: list[float], ys: list[float]) -> float:
     def ranks(v):
         order = sorted(range(len(v)), key=lambda i: v[i])
@@ -345,6 +370,27 @@ def estimate(jobs: dict[str, list[Item]], a) -> None:
           "(set --price-in/--price-out to your model's prices; reasoning models can cost 2-3x more)")
 
 
+def report_check(work: Path) -> None:
+    rows = list(load_results(work, "check").values())
+    if len(rows) < 5:
+        return
+    real = [float(r["actual"]) for r in rows]
+    ai_pos = [float(r["position"]) for r in rows]
+    rho = spearman(real, ai_pos)
+    miss = sum(abs(x - y) for x, y in zip(real, ai_pos)) / len(rows)
+    lean = sum(ai_pos) / len(rows) - sum(real) / len(rows)
+    print(f"\nAll checks so far, {len(rows)} real AIME problems: rank correlation {rho:.2f} (1 = perfect order), "
+          f"average miss {miss:.1f} positions, AI leans {abs(lean):.1f} positions {'easy' if lean < 0 else 'hard'}.")
+    cal = calibration(work)
+    if cal:
+        fixed = [calibrated(p, cal) for p in ai_pos]
+        miss2 = sum(abs(x - y) for x, y in zip(real, fixed)) / len(rows)
+        print(f"With the correction build applies: average miss {miss2:.1f} positions.")
+    else:
+        print(f"Check {20 - len(rows)} more to turn on the correction (run check again).")
+    print("Roughly: a correlation above 0.7 is useful.")
+
+
 def main(a, work: Path, client: httpx.Client | None = None) -> None:
     tasks = [t.strip() for t in (a.tasks or ",".join(TASKS)).split(",") if t.strip()]
     for t in tasks:
@@ -412,19 +458,16 @@ def main(a, work: Path, client: httpx.Client | None = None) -> None:
         if "solutions" in tasks and not r.stop.is_set():
             r.run("Solutions", jobs["solutions"], do_solve)
         if "check" in tasks and not r.stop.is_set():
-            used = {x.id for x in ladder}
-            pool = [i for i in items if i.contest == "AIME" and i.year >= 2005 and i.id not in used
-                    and not i.figures and "needs_review" not in i.flags]
-            sample = random.Random(30).sample(pool, min(30, len(pool)))
+            used = {x.id for x in ladder} | set(load_results(work, "check"))
+            pool = sorted((i for i in items if i.contest == "AIME" and i.year >= 2005 and i.id not in used
+                           and not i.figures and "needs_review" not in i.flags), key=lambda i: i.id)
+            size = getattr(a, "check_size", None) or 60
+            sample = random.Random(len(used)).sample(pool, min(size, len(pool)))
             got: dict[str, float] = {}
             r.run("Check", chunks(sample, RATE_BATCH), lambda b: do_rate(b, save=False, sink=got))
-            pairs = [(by_id[k].number, v) for k, v in got.items()]
-            if len(pairs) >= 5:
-                rho = spearman([p[0] for p in pairs], [p[1] for p in pairs])
-                err = sum(abs(p[0] - p[1]) for p in pairs) / len(pairs)
-                print(f"\nCheck on {len(pairs)} real AIME problems: rank correlation {rho:.2f} "
-                      f"(1 = perfect order), average miss {err:.1f} positions.")
-                print("Roughly: above 0.7 is useful; the position-in-round guess has nothing comparable.")
+            r.save("check", [{"id": k, "h": statement_hash(by_id[k]), "actual": by_id[k].number, "position": v}
+                             for k, v in got.items()])
+            report_check(work)
     except KeyboardInterrupt:
         pass
     print("\nDone for now. Next: uv run aime-pipeline build")
