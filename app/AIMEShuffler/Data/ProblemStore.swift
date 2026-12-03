@@ -16,15 +16,22 @@ final class ProblemStore: @unchecked Sendable {
         URL.applicationSupportDirectory.appending(path: "Bank", directoryHint: .isDirectory)
     }
 
+    /// The newest bank available: one imported in the app, or the one built into the app.
+    /// (Versions are build timestamps like "20261203-0912", so they sort as text.)
     static func open() throws -> ProblemStore {
+        var candidates: [ProblemStore] = []
         let imported = importedDirectory.appending(path: "problems.sqlite")
-        if FileManager.default.fileExists(atPath: imported.path) {
-            return try ProblemStore(url: imported, assets: importedDirectory.appending(path: "assets"))
+        if FileManager.default.fileExists(atPath: imported.path),
+           let s = try? ProblemStore(url: imported, assets: importedDirectory.appending(path: "assets")) {
+            candidates.append(s)
         }
-        guard let bundled = Bundle.main.url(forResource: "problems", withExtension: "sqlite", subdirectory: "Resources/Bank")
-            ?? Bundle.main.url(forResource: "problems", withExtension: "sqlite")
-        else { throw StoreError.noBank }
-        return try ProblemStore(url: bundled, assets: bundled.deletingLastPathComponent().appending(path: "assets"))
+        if let bundled = Bundle.main.url(forResource: "problems", withExtension: "sqlite", subdirectory: "Resources/Bank")
+            ?? Bundle.main.url(forResource: "problems", withExtension: "sqlite"),
+           let s = try? ProblemStore(url: bundled, assets: bundled.deletingLastPathComponent().appending(path: "assets")) {
+            candidates.append(s)
+        }
+        guard let newest = candidates.max(by: { $0.version < $1.version }) else { throw StoreError.noBank }
+        return newest
     }
 
     /// Copy a bank chosen in the file importer (plus its sibling assets/ folder, if present).

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 from pathlib import Path
 
 from ..fetch import Fetcher, not_found_for
@@ -200,6 +201,22 @@ def crop_figure(pdf: bytes, page: int, bbox: list[float], out: Path) -> bool:
         return False
 
 
+def notes_mention(notes: str, number: int) -> bool:
+    """True when the model's notes point at this problem ("Problem 7", "#7", "Q7", "problems 3, 7"),
+    not just any 7 in the text such as "page 7"."""
+    for m in re.finditer(r"(?:problems?|prob\.?|#|q)\s*((?:\d+\s*(?:,|and|&|-|–)\s*)*\d+)", notes, re.I):
+        nums = set()
+        for part in re.split(r"\s*(?:,|and|&)\s*", m.group(1)):
+            if re.fullmatch(r"\d+\s*[-–]\s*\d+", part):
+                a, b = map(int, re.split(r"\s*[-–]\s*", part))
+                nums.update(range(a, b + 1))
+            elif part.strip().isdigit():
+                nums.add(int(part))
+        if number in nums:
+            return True
+    return False
+
+
 def to_items(s: PdfSet, data: dict, problems_pdf: bytes | None) -> list[Item]:
     items = []
     probs = data.get("problems", [])
@@ -211,7 +228,7 @@ def to_items(s: PdfSet, data: dict, problems_pdf: bytes | None) -> list[Item]:
             flags.append("depends_on_previous")
         if not p["answer"]:
             flags.append("no_answer")
-        if data.get("notes") and str(p["number"]) in data["notes"]:
+        if notes_mention(data.get("notes") or "", p["number"]):
             flags.append("needs_review")
         rnd = s.round if p.get("guts_set") is None else f"{s.round}-{p['guts_set']}"
         it = Item(

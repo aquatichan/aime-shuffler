@@ -12,6 +12,8 @@ if [ -f "$BANK" ] && { [ ! -f Resources/Bank/problems.sqlite ] || [ "$BANK" -nt 
   echo "Copying the newest problem bank into the app"
   cp "$BANK" Resources/Bank/problems.sqlite
   [ -d ../pipeline/dist/assets ] && rm -rf Resources/Bank/assets && cp -R ../pipeline/dist/assets Resources/Bank/assets
+  # Xcode doesn't always notice a changed file inside a folder reference; rebuilding the app bundle makes sure it does.
+  rm -rf build/Build/Products/Debug/AIMEShuffler.app
 fi
 xcodegen -q || { echo "xcodegen failed (brew install xcodegen)"; exit 1; }
 

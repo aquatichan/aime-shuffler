@@ -85,6 +85,24 @@ def cmd_extract_images(a):
     image_extract.run(a)
 
 
+def cmd_stats(a):
+    """What's in a bank: problems per source, and how many are hidden for review."""
+    import sqlite3
+
+    db = Path(a.db) if a.db else DIST / "problems.sqlite"
+    if not db.exists():
+        raise SystemExit(f"No bank at {db}. Run: uv run aime-pipeline build")
+    c = sqlite3.connect(db)
+    version = c.execute("SELECT value FROM meta WHERE key = 'version'").fetchone()[0]
+    print(f"{db}  (version {version})")
+    print(f"{'source':<8} {'total':>6} {'shown':>6} {'hidden':>7}   (hidden = flagged for review)")
+    for src, total, hidden in c.execute("""
+        SELECT source, COUNT(*),
+               SUM(flags LIKE '%needs_review%' OR flags LIKE '%answer_mismatch%')
+        FROM problem GROUP BY source ORDER BY source"""):
+        print(f"{src:<8} {total:>6} {total - hidden:>6} {hidden:>7}")
+
+
 def cmd_build(a):
     from .build import bundle
 
@@ -134,6 +152,10 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--price-in", type=float, default=0.10, help="$ per million input tokens (for --estimate)")
     s.add_argument("--price-out", type=float, default=0.40, help="$ per million output tokens (for --estimate)")
     s.set_defaults(fn=cmd_extract_images)
+
+    s = sub.add_parser("stats", help="count problems per source in a bank")
+    s.add_argument("db", nargs="?", help="bank file (default dist/problems.sqlite)")
+    s.set_defaults(fn=cmd_stats)
 
     s = sub.add_parser("build", help="merge work/*.jsonl -> dist/problems-<version>.sqlite")
     s.add_argument("inputs", nargs="*")

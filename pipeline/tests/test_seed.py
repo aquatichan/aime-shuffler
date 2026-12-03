@@ -66,3 +66,12 @@ def test_aops_links():
     assert H.aops_url("AIME", 2019, "I", 7).endswith("/2019_AIME_I_Problems/Problem_7")
     assert H.aops_url("AMC 12", 2001, None, 25).endswith("/2001_AMC_12_Problems/Problem_25")
     assert H.aops_url("AMC 12", 2022, "A", 23).endswith("/2022_AMC_12A_Problems/Problem_23")
+
+
+def test_notes_mention_only_named_problems():
+    from aime_pipeline.extract.pdf_extract import notes_mention
+    notes = "Page 2 was blurry. Problem 7's figure is unclear; check #12 and problems 3, 4."
+    assert notes_mention(notes, 7) and notes_mention(notes, 12) and notes_mention(notes, 3) and notes_mention(notes, 4)
+    assert not notes_mention(notes, 2) and not notes_mention(notes, 1)
+    assert notes_mention("Problems 5-8 have unreadable fractions", 6)
+    assert not notes_mention("", 1)
