@@ -32,11 +32,22 @@ const problems = [];
 const tally = {};
 const failures = [];  // for JSON_OUT: every (problem, part) that didn't render
 function note(kind, id, where, sample) {
-  (tally[kind] = tally[kind] || []).push(`${id} [${where}] ${sample.replace(/\s+/g, " ").slice(0, 160)}`);
+  const [head, ...more] = sample.split("\n      source: ");
+  (tally[kind] = tally[kind] || []).push(`${id} [${where}] ${head.replace(/\s+/g, " ").slice(0, 160)}`
+    + (more.length ? "\n      source: " + more.join("") : ""));
   failures.push({ id, where, kind });
 }
 
 for (const file of process.argv.slice(2)) problems.push(...load(file));
+// SOURCE=1: show the raw source around each raw-LaTeX spot, to see why it wasn't read as math.
+function context(src, t) {
+  if (!process.env.SOURCE) return "";
+  const probe = t.trim().slice(0, 20);
+  let i = src.indexOf(probe);
+  if (i < 0) i = src.search(RAW);
+  return "\n      source: " + JSON.stringify(src.slice(Math.max(0, i - 160), i + 200));
+}
+
 for (const p of problems) {
   const hasChoices = Object.keys(p.choices).length > 0;
   const parts = [["statement", hasChoices ? w.stripChoiceLine(p.statement) : p.statement],
@@ -54,7 +65,7 @@ for (const p of problems) {
       if (n.parentElement.closest(".katex, .katex-error, code, pre")) continue;
       const t = n.textContent;
       if (t.includes("@@MATH")) note("placeholder leaked", p.id, where, t);
-      else if (RAW.test(t)) note("raw LaTeX outside math", p.id, where, t);
+      else if (RAW.test(t)) note("raw LaTeX outside math", p.id, where, t + context(src, t));
       else if (/\$/.test(t) && /\$[^$]*[\\^_{}]/.test(t)) note("unmatched $", p.id, where, t);
     }
   }

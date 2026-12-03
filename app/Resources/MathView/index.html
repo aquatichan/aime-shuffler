@@ -84,7 +84,7 @@
       })
       // # and % are special in KaTeX even inside \text{}
       .replace(/\\(text|textbf|textit|mathrm)\{([^{}]*)\}/g,
-               (m, cmd, t) => "\\" + cmd + "{" + t.replace(/(?<!\\)([#%])/g, "\\$1") + "}")
+               (m, cmd, t) => "\\" + cmd + "{" + t.replace(/(?<!\\)([#%_])/g, "\\$1") + "}")
       // \hline must start a row: add the row break a transcription dropped ("6 \hline N(k)").
       .replace(/\\hline/g, (m, off, all) => {
         const before = all.slice(0, off).replace(/\s+$/, "");
@@ -118,7 +118,7 @@
   }
 
   // A run of text outside $...$ that is plainly math ("\frac{1}{2}", "x^2+\sqrt3"): wrap it so it renders.
-  const BARE_MATH = /(\\(?:boxed|frac|dfrac|tfrac|sqrt|cdot|times|leq?|geq?|neq|pi|theta|angle|binom|lfloor|rfloor|lceil|rceil|equiv|infty|ldots|cdots|sum|prod|log|sin|cos|tan|circ|pmod|overline|mathbf|mathrm|left|right)\b(?:[^\n$@]|@@(?!MATH))*?)(?=$|\n|@@MATH|[.,;:!?](?:\s|$)(?![^\n]*\\(?:frac|sqrt|cdot)))/g;
+  const BARE_MATH = /(\\(?:boxed|triangle|cup|cap|in|notin|subseteq|subset|sim|approx|alpha|beta|gamma|frac|dfrac|tfrac|sqrt|cdot|times|leq?|geq?|neq|pi|theta|angle|binom|lfloor|rfloor|lceil|rceil|equiv|infty|ldots|cdots|sum|prod|log|sin|cos|tan|circ|pmod|overline|mathbf|mathrm|left|right)\b(?:[^\n$@]|@@(?!MATH))*?)(?=$|\n|@@MATH|[.,;:!?](?:\s|$)(?![^\n]*\\(?:frac|sqrt|cdot)))/g;
 
   // Display math with alignment points or row breaks but no environment: give it one.
   function alignIfNeeded(body) {
@@ -158,7 +158,9 @@
     let html = md.render(s);
     // Stashed pieces can contain other placeholders (a bare environment around inline math).
     const restore = (t) => t.replace(/@@MATH(\d+)@@/g, (m, i) => restore(stash[+i]));
-    html = html.replace(/@@MATH(\d+)@@/g, (m, i) => escapeHTML(restore(stash[+i])));
+    // Once restored, \( \) left inside $-math (a table cell written as \(C\)) would be an error.
+    const unparen = (t) => t.startsWith("$") ? t.replace(/(?<!\\)\\[()]/g, "") : t;
+    html = html.replace(/@@MATH(\d+)@@/g, (m, i) => escapeHTML(unparen(restore(stash[+i]))));
     return html;
   }
 
