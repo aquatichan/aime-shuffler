@@ -7,7 +7,6 @@ struct RootView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
-    @State private var showSettings = false
     @State private var showImporter = false
     @State private var showMockSetup = false
     @AppStorage("aiPanelVisible") private var aiPanelVisible = true
@@ -16,8 +15,9 @@ struct RootView: View {
     @State private var compactColumn: NavigationSplitViewColumn = .detail
 
     var body: some View {
+        @Bindable var app = app
         NavigationSplitView(columnVisibility: $sidebar, preferredCompactColumn: $compactColumn) {
-            FilterSidebar(showSettings: $showSettings, showImporter: $showImporter, showMockSetup: $showMockSetup,
+            FilterSidebar(showSettings: $app.showSettings, showImporter: $showImporter, showMockSetup: $showMockSetup,
                           onNavigate: { compactColumn = .detail })
                 .navigationSplitViewColumnWidth(min: 180, ideal: 240, max: 400)
         } detail: {
@@ -30,6 +30,8 @@ struct RootView: View {
                     } actions: {
                         Button("Import problems.sqlite…") { showImporter = true }
                     }
+                } else if app.screen == .home || (app.practice == nil && app.mock == nil && app.screen == .practice) {
+                    HomeView(onStartMock: { showMockSetup = true })
                 } else if app.screen == .problems {
                     ProblemListView()
                 } else if app.screen == .stats {
@@ -38,18 +40,6 @@ struct RootView: View {
                     MockExamView(session: m).id(ObjectIdentifier(m.test))
                 } else if let p = app.practice {
                     PracticeView(practice: p).id(p.problem.id)
-                } else {
-                    ContentUnavailableView {
-                        Label {
-                            Text("Ready when you are")
-                        } icon: {
-                            Image("Logo").resizable().scaledToFit().frame(width: 72, height: 72)
-                        }
-                    } description: {
-                        Text(app.emptyFilterMessage ?? "Press Shuffle for a random AIME-level problem.")
-                    } actions: {
-                        Button("Shuffle") { app.shuffle() }.buttonStyle(.borderedProminent)
-                    }
                 }
             }
             .toolbar {
@@ -73,7 +63,7 @@ struct RootView: View {
                 }
             }
         }
-        .sheet(isPresented: $showSettings) { SettingsView().environment(app) }
+        .sheet(isPresented: $app.showSettings) { SettingsView().environment(app) }
         .sheet(isPresented: $showMockSetup) { MockSetupView().environment(app) }
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.database, .data]) { result in
             if case .success(let url) = result {
@@ -167,6 +157,8 @@ struct FilterSidebar: View {
                 }
             }
             Section {
+                Button { app.show(.home); onNavigate() } label: { Label("Home", systemImage: "house") }
+                    .fontWeight(app.screen == .home && app.mock == nil ? .semibold : .regular)
                 Button { app.openToday(); onNavigate() } label: { Label("Problem of the day", systemImage: "calendar") }
                 Button { app.show(.problems); onNavigate() } label: {
                     Label("All problems", systemImage: "list.bullet.rectangle")
@@ -193,7 +185,10 @@ struct FilterSidebar: View {
             MockSidebarSection(showSetup: $showMockSetup)
             if !attempts.isEmpty {
                 Section("Recent") {
-                    ForEach(attempts.prefix(5)) { a in
+                    let recent = Array(attempts.prefix(5))
+                    let titles = Dictionary(((try? app.store?.problems(ids: recent.map(\.problemID))) ?? [])
+                        .map { ($0.id, $0.title) }, uniquingKeysWith: { a, _ in a })
+                    ForEach(recent) { a in
                         Button {
                             app.open(id: a.problemID)
                             onNavigate()
@@ -201,7 +196,10 @@ struct FilterSidebar: View {
                             HStack(spacing: 8) {
                                 Image(systemName: a.isCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
                                     .foregroundStyle(a.isCorrect ? .green : .red)
-                                Text(a.problemID).font(.caption.monospaced()).lineLimit(1)
+                                Text(titles[a.problemID] ?? a.problemID).font(.callout).lineLimit(1)
+                                Spacer(minLength: 4)
+                                Text(a.date, format: .relative(presentation: .named))
+                                    .font(.caption2).foregroundStyle(.tertiary).lineLimit(1)
                             }
                         }
                         .buttonStyle(.plain)

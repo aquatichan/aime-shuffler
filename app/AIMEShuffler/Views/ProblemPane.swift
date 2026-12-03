@@ -163,6 +163,7 @@ struct FigureView: View {
 struct AnswerBox: View {
     let problem: Problem
     @Bindable var practice: PracticeModel
+    @Environment(AppModel.self) private var app
     @FocusState private var focused: Bool
 
     private var canSubmit: Bool {
@@ -190,13 +191,23 @@ struct AnswerBox: View {
                     .textInputAutocapitalization(.never)
                     #endif
                     .disabled(practice.finishedAt != nil)
-                Button(action: submit) {
-                    Text("Submit").fontWeight(.semibold).padding(.horizontal, 4)
+                if practice.finishedAt != nil {
+                    // Done with this one: the next problem is the obvious move.
+                    Button { app.shuffle() } label: {
+                        Label("Next problem", systemImage: "arrow.right").fontWeight(.semibold)
+                    }
+                    .keyboardShortcut(.return, modifiers: .command)
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                } else {
+                    Button(action: submit) {
+                        Text("Submit").fontWeight(.semibold).padding(.horizontal, 4)
+                    }
+                    .keyboardShortcut(.return, modifiers: .command)
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .disabled(!canSubmit)
                 }
-                .keyboardShortcut(.return, modifiers: .command)
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .disabled(!canSubmit)
                 if !practice.solutionsRevealed {
                     Button { practice.revealSolutions() } label: {
                         Label("Reveal", systemImage: "eye")
@@ -278,7 +289,7 @@ struct VerdictBanner: View {
 
     private var message: String {
         switch verdict {
-        case .correct: "Correct! Solutions are open below."
+        case .correct: "Correct! Solutions are open."
         case .incorrect: "Not quite. Try again, or reveal the solutions."
         case .undetermined: "This answer form can't be checked automatically."
         }

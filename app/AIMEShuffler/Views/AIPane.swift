@@ -89,13 +89,21 @@ struct ChatView: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 10) {
             Spacer()
             Image(systemName: "sparkles").font(.largeTitle).foregroundStyle(.secondary)
-            Text("Ask for a hint, paste your work to check it,\nor ask the AI to mark up the diagram.")
-                .multilineTextAlignment(.center).foregroundStyle(.secondary)
+            if case .unavailable = tutor.route {
+                Text("The AI tutor needs a Claude API key or your own model server.")
+                    .multilineTextAlignment(.center).foregroundStyle(.secondary)
+                Button("Set up AI in Settings") { app.showSettings = true }
+                    .buttonStyle(.borderedProminent)
+            } else {
+                Text("Ask for a hint, paste your work to check it,\nor ask the AI to mark up the diagram.")
+                    .multilineTextAlignment(.center).foregroundStyle(.secondary)
+            }
             Spacer()
         }
+        .padding(.horizontal)
         .frame(maxWidth: .infinity)
     }
 

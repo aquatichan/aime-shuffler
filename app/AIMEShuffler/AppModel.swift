@@ -11,9 +11,10 @@ import SwiftUI
     var storeError: String?
     var practice: PracticeModel?
     var mock: MockSession?
-    /// What the detail area shows: the practice/mock screen or the list of all problems.
-    enum Screen { case practice, problems, stats }
-    var screen: Screen = .practice
+    /// What the detail area shows. The app opens on home.
+    enum Screen { case home, practice, problems, stats }
+    var screen: Screen = .home
+    var showSettings = false
     var emptyFilterMessage: String?
     var modelContext: ModelContext? {
         didSet { if oldValue == nil { resumeUnfinishedMock(); refreshDaily() } }
@@ -37,7 +38,10 @@ import SwiftUI
 
     // MARK: shuffle
 
-    func shuffle() {
+    /// `tweak` narrows the saved filters for this one pick (the home screen's level and topic buttons).
+    func shuffle(_ tweak: ((inout ProblemFilter) -> Void)? = nil) {
+        var filter = settings.filter
+        tweak?(&filter)
         guard mock == nil, let store, let ctx = modelContext else { return }  // no shuffling mid-test
         let attempts = (try? ctx.fetch(FetchDescriptor<Attempt>())) ?? []
         let seen = Set(attempts.map(\.problemID))
@@ -50,7 +54,7 @@ import SwiftUI
             let reviews = (try? ctx.fetch(FetchDescriptor<ReviewRecord>())) ?? []
             let due = Set(reviews.filter { $0.due <= .now }.map(\.problemID))
             let accuracy = topicAccuracy(attempts)
-            if let cands = try? store.candidates(settings.filter, excluding: excluding) {
+            if let cands = try? store.candidates(filter, excluding: excluding) {
                 let weights = cands.map { c -> (id: String, weight: Double) in
                     let accs = c.topics.compactMap { accuracy[$0] }
                     let acc = accs.isEmpty ? nil : accs.reduce(0, +) / Double(accs.count)
@@ -60,7 +64,7 @@ import SwiftUI
                 if let id = WeightedPicker().pick(weights, using: &rng) { picked = try? store.problem(id: id) }
             }
         } else {
-            picked = try? store.randomProblem(settings.filter, excluding: excluding)
+            picked = try? store.randomProblem(filter, excluding: excluding)
         }
         guard let p = picked else {
             emptyFilterMessage = "No problems match these filters."
