@@ -43,7 +43,8 @@ APP=build-sim/Build/Products/Debug-iphonesimulator/AIMEShuffler.app
 rm -rf "$APP"   # a half-written app left by an interrupted build can't be installed
 echo "Building… (the first build takes a few minutes)"
 xcodebuild -project AIMEShuffler.xcodeproj -scheme AIMEShuffler -destination "id=$UDID" \
-  -derivedDataPath build-sim CODE_SIGNING_ALLOWED=NO build > build-sim.log 2>&1
+  -derivedDataPath build-sim CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO build > build-sim.log 2>&1
+# ("-" = sign locally, the way Xcode's Run does; no Apple team or bundle ID of yours involved)
 if ! grep -q "BUILD SUCCEEDED" build-sim.log; then
   echo "BUILD FAILED. The errors (paste these to Claude):"
   grep -E "error:" build-sim.log | sort -u | head -40
@@ -62,8 +63,16 @@ if [ -z "$BUNDLE_ID" ]; then
   echo "The built app has no bundle ID. Run: rm -rf build-sim && ./scripts/run-sim.sh"; exit 1
 fi
 xcrun simctl boot "$UDID" 2>/dev/null || true   # already booted is fine
-open -a Simulator
+open -a Simulator 2>/dev/null || open "$(xcode-select -p)/Applications/Simulator.app"
 xcrun simctl bootstatus "$UDID" -b > /dev/null
-xcrun simctl install "$UDID" "$APP"
+if ! xcrun simctl install "$UDID" "$APP"; then
+  echo
+  echo "Install failed. Bundles inside the app and their IDs (paste this to Claude):"
+  find "$APP" \( -name "*.appex" -o -name "*.bundle" -o -name "*.framework" -o -name "*.app" \) -maxdepth 3 | while read -r b; do
+    plist="$b/Info.plist"; [ -f "$plist" ] || plist="$b/Contents/Info.plist"
+    echo "  ${b#$APP/}: $(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$plist" 2>&1 | head -1)"
+  done
+  exit 1
+fi
 xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
 xcrun simctl launch "$UDID" "$BUNDLE_ID" > /dev/null && echo "Running on $NAME."
