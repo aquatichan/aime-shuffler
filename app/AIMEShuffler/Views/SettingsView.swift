@@ -85,6 +85,9 @@ struct SettingsView: View {
                 Section("Sync") {
                     Toggle("Sync progress with iCloud (restart to apply)", isOn: $s.iCloudSync)
                 }
+                Section("Experiments") {
+                    NavigationLink("AoPS offline test") { AoPSTestView() }
+                }
             }
             .formStyle(.grouped)
             .navigationTitle("Settings")
