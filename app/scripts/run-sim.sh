@@ -39,6 +39,8 @@ fi
 NAME=$(echo "$LINE" | sed -E 's/^ +//; s/ \(.*//')
 echo "Using simulator: $NAME"
 
+APP=build-sim/Build/Products/Debug-iphonesimulator/AIMEShuffler.app
+rm -rf "$APP"   # a half-written app left by an interrupted build can't be installed
 echo "Building… (the first build takes a few minutes)"
 xcodebuild -project AIMEShuffler.xcodeproj -scheme AIMEShuffler -destination "id=$UDID" \
   -derivedDataPath build-sim CODE_SIGNING_ALLOWED=NO build > build-sim.log 2>&1
@@ -49,8 +51,16 @@ if ! grep -q "BUILD SUCCEEDED" build-sim.log; then
   exit 1
 fi
 
-APP=build-sim/Build/Products/Debug-iphonesimulator/AIMEShuffler.app
-BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP/Info.plist")
+BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP/Info.plist" 2>/dev/null)
+for p in "$APP"/PlugIns/*.appex; do
+  [ -d "$p" ] || continue
+  if ! /usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$p/Info.plist" >/dev/null 2>&1; then
+    echo "The built $(basename "$p") has no bundle ID. Run: rm -rf build-sim && ./scripts/run-sim.sh"; exit 1
+  fi
+done
+if [ -z "$BUNDLE_ID" ]; then
+  echo "The built app has no bundle ID. Run: rm -rf build-sim && ./scripts/run-sim.sh"; exit 1
+fi
 xcrun simctl boot "$UDID" 2>/dev/null || true   # already booted is fine
 open -a Simulator
 xcrun simctl bootstatus "$UDID" -b > /dev/null
