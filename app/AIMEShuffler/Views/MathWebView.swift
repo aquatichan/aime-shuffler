@@ -111,8 +111,8 @@ struct MathWebView: View {
         wv.scrollView.backgroundColor = .clear
         #endif
         coordinator.webView = wv
-        if let index = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Resources/MathView")
-            ?? Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "MathView") {
+        if let index = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "MathView")
+            ?? Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Resources/MathView") {
             wv.loadFileURL(index, allowingReadAccessTo: index.deletingLastPathComponent())
         }
         return wv

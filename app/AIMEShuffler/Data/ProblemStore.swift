@@ -25,7 +25,8 @@ final class ProblemStore: @unchecked Sendable {
            let s = try? ProblemStore(url: imported, assets: importedDirectory.appending(path: "assets")) {
             candidates.append(s)
         }
-        if let bundled = Bundle.main.url(forResource: "problems", withExtension: "sqlite", subdirectory: "Resources/Bank")
+        if let bundled = Bundle.main.url(forResource: "problems", withExtension: "sqlite", subdirectory: "Bank")
+            ?? Bundle.main.url(forResource: "problems", withExtension: "sqlite", subdirectory: "Resources/Bank")
             ?? Bundle.main.url(forResource: "problems", withExtension: "sqlite"),
            let s = try? ProblemStore(url: bundled, assets: bundled.deletingLastPathComponent().appending(path: "assets")) {
             candidates.append(s)
