@@ -63,7 +63,10 @@ if [ -z "$BUNDLE_ID" ]; then
   echo "The built app has no bundle ID. Run: rm -rf build-sim && ./scripts/run-sim.sh"; exit 1
 fi
 xcrun simctl boot "$UDID" 2>/dev/null || true   # already booted is fine
-open -a Simulator 2>/dev/null || open "$(xcode-select -p)/Applications/Simulator.app"
+# Open the Simulator window by its app ID, wherever this Xcode keeps it.
+open -b com.apple.iphonesimulator 2>/dev/null \
+  || open -a Simulator 2>/dev/null \
+  || echo "(Couldn't open the Simulator window; the app still installs. Open Xcode > Open Developer Tool > Simulator to see it.)"
 xcrun simctl bootstatus "$UDID" -b > /dev/null
 if ! xcrun simctl install "$UDID" "$APP"; then
   echo
